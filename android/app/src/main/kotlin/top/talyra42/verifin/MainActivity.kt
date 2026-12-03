@@ -71,7 +71,9 @@ class MainActivity : FlutterFragmentActivity() {
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL_NAME)
         channel?.setMethodCallHandler { call, result ->
             when (call.method) {
-                "fitnessPermission", "fitnessState", "fitnessCommand" -> fitnessBridge!!.handle(call, result)
+                "fitnessPermission" -> fitnessBridge!!.handle(call, result)
+                "fitnessState" -> fitnessBridge!!.handle(call, result)
+                "fitnessCommand" -> fitnessBridge!!.handle(call, result)
                 "fitnessOpenNotificationSettings" -> {
                     val settingsIntent = if (Build.VERSION.SDK_INT >= 26) {
                         Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)

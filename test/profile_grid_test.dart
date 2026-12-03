@@ -55,7 +55,8 @@ void main() {
     expect(find.text('准备开始今天的训练'), findsOneWidget);
     expect(find.text('开始训练'), findsOneWidget);
     expect(tester.takeException(), isNull);
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('返回'));
     await tester.pumpAndSettle();
+    expect(find.text('准备开始今天的训练'), findsNothing);
   });
 }

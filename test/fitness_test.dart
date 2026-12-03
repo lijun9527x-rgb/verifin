@@ -278,4 +278,28 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     c.dispose();
   });
+
+  testWidgets('动作说明能在实色卡片中展开并显示当前动作内容', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 760);
+    addTearDown(tester.view.reset);
+    final steps = buildFitnessPlan(const FitnessSettings(), l);
+    final squat = steps.indexWhere((step) => step.id == '1_squat');
+    final port = _FitnessPort()
+      ..state = _state(steps, index: squat, remainingMs: 0);
+    final c = FitnessController(store: LocalKeyValueStore(), port: port);
+    await tester.pumpWidget(
+      zhMaterialApp(home: FitnessPage(debugController: c)),
+    );
+    await tester.pumpAndSettle();
+    final instructions = find.text(l.fitnessInstructions);
+    await tester.ensureVisible(instructions);
+    await tester.pumpAndSettle();
+    await tester.tap(instructions);
+    await tester.pumpAndSettle();
+    expect(find.text(steps[squat].detail), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    c.dispose();
+  });
 }

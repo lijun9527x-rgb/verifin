@@ -97,7 +97,7 @@ void main() {
     await AppFitnessBridge.handleRoute();
     await tester.pumpAndSettle();
     expect(find.byType(FitnessPage), findsOneWidget);
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('返回'));
     await tester.pumpAndSettle();
     await opening;
     expect(find.byType(ProfileInfoPage), findsOneWidget);

@@ -255,15 +255,18 @@ class _FitnessPageState extends State<FitnessPage> with WidgetsBindingObserver {
                       ),
                     const SizedBox(height: 10),
                     VeriCard(
-                      child: ExpansionTile(
-                        tilePadding: EdgeInsets.zero,
-                        title: Text(l.fitnessInstructions),
-                        children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text(step.detail),
-                          ),
-                        ],
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: ExpansionTile(
+                          tilePadding: EdgeInsets.zero,
+                          title: Text(l.fitnessInstructions),
+                          children: [
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(step.detail),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ] else ...[
