@@ -1,6 +1,6 @@
 /// Android MethodChannel 桥（channel：`verifin/app`）。
 ///
-/// 出站能力（Flutter → 原生）按域拆分为四个 Bridge 类，各在自己的 part 文件里、
+/// 出站能力（Flutter → 原生）按域拆分为 Bridge 类，各在自己的 part 文件里、
 /// 互不相干，新增原生能力放进对应域（或新开一个 part），不要再堆回一个类：
 /// - [AppCaptureBridge]（platform_bridge_capture.dart）：快速记账磁贴入口、
 ///   分享/外部采集内容消费；
@@ -10,6 +10,7 @@
 ///   实例计数与点击路由；
 /// - [AppStorageBridge]（platform_bridge_storage.dart）：系统下载目录写出、
 ///   备份目录 SAF 读写；
+/// - [AppFitnessBridge]（platform_bridge_fitness.dart）：运动计时、通知与会话恢复；
 /// - [AppSecurityBridge]（本文件）：FLAG_SECURE 防截屏。
 ///
 /// 入站调用（原生 → Flutter）受「一个 channel 只能挂一个 MethodCall 处理器」
@@ -20,6 +21,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 part 'platform_bridge_capture.dart';
+part 'platform_bridge_fitness.dart';
 part 'platform_bridge_storage.dart';
 part 'platform_bridge_update.dart';
 part 'platform_bridge_widget.dart';
@@ -30,6 +32,14 @@ const MethodChannel _channel = MethodChannel('verifin/app');
 /// （[_quickEntryHandler] 等）在对应 part 里定义，分发时按当前值动态读取。
 void _ensureInboundDispatcher() {
   _channel.setMethodCallHandler((call) async {
+    if (call.method == 'openFitness') {
+      final handler = AppFitnessBridge._routeHandler;
+      if (handler == null) return;
+      if (await AppFitnessBridge.consumeRoute()) {
+        await AppFitnessBridge.handleRoute();
+      }
+      return;
+    }
     if (call.method == 'openQuickEntry') {
       final handler = _quickEntryHandler;
       if (handler == null) {

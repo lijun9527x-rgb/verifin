@@ -4,6 +4,7 @@ Veri Fin 关键技术选型与理由。变更相关实现时同步更新本表�
 
 | 决策 | 选择 | 原因 |
 |------|------|------|
+| 运动计时与数据范围 | 「我的 → 运动」使用独立 `FitnessController` 通知器；偏好 `fitnessSettingsKey` 存 Flutter KV，临时训练检查点存原生私有 SharedPreferences。两者不进账目备份、不随账目初始化或导入变化，无训练历史数据库。`FitnessTimerService` 为单调时钟权威，使用 `specialUse` 前台服务与仅计时阶段持有的部分唤醒锁；次数动作等待显式完成，计时动作及休息自动衔接。进程终止、设备重启或升级后重新打开以暂停状态恢复 | 秒级连续运动提醒不能依赖 Flutter 页面定时器或受 Doze 限频的独立闹钟；使用者主动开始、常驻通知可控制、结束即释放服务。运动与账目隔离，旧备份无运动字段不重置设备训练设置。详见 [运动计时](fitness.md) |
 | 启动路径与可诊断性 | `main()` 只做绑定初始化与错误捕获，随后立刻 `runApp(VeriFinBootstrap)`；偏好、SQLite、Controller 载入、周期补记、可选的液态玻璃预热在首帧之后由 `StartupCoordinator` 按阶段串行执行。单阶段超过 8 秒置「启动较慢」并允许重试；任一阶段抛错显示阶段、错误与可复制诊断；阶段耗时、首帧与失败原因写入 `startup` 日志。`LiquidGlassWidgets.initialize()` 只在导航样式为液态玻璃时执行、限时 8 秒，超时继续启动。恢复时 `MainActivity` 只在 `savedInstanceState == null` 登记一次性入口 Intent | 旧实现把五段无上限的 `await` 放在 `runApp()` 之前（着色器预热 → KV → 打开 SQLite → 全量载入 Controller → 补记周期账），任何一段慢住都只表现为启动窗口：浅色白屏、深色黑屏，既没有阶段提示也没有恢复入口，刷后台/图标重开只是重跑同一段初始化（Issue 55）。先出帧让启动过程可见，再把可选预热移出关键路径，并让「卡在哪一段」成为用户可复制的诊断事实；限时预热避免第三方着色器编译拖住整个应用 |
 | 组件配置引擎日志 | 组件配置引擎（独立 Flutter 引擎）用 `AppLogger.widgetConfiguration` 写 `verifin.logs.widget_config.v1`，主引擎下次启动时合并（按时间 + 级别 + 来源 + 文本去重）并删除该键 | 两个引擎同时整表写 `verifin.logs.v1` 会互相覆盖；独立键既保留配置页的崩溃线索，也不与主引擎的环形缓冲竞争。合并去重保证反复启动不会出现重复行 |
 | Android 单平台开发 | 只维护 Android 应用，正式入口在独立 diagnostic flavor 真机运行；电脑上的单元/widget/ffi 测试保留 | 只需维护一套平台能力；缺工具时自动补齐，见 [android-development.md](android-development.md) |

@@ -15,6 +15,7 @@ import 'budget_pages.dart';
 import 'category_management_page.dart';
 import 'currency_rates_page.dart';
 import 'data_management_page.dart';
+import 'fitness_page.dart';
 import 'ledger_books_page.dart';
 import 'profile_info_page.dart';
 import 'profile_widgets.dart';
@@ -299,6 +300,20 @@ class ProfilePage extends StatelessWidget {
                 onTap: () => Navigator.of(context).push<void>(
                   MaterialPageRoute<void>(
                     builder: (context) => const AiChatPage(),
+                  ),
+                ),
+              ),
+              _FeatureTileData(
+                icon: Icons.fitness_center,
+                color: Theme.of(context).colorScheme.primary,
+                label: AppLocalizations.of(context).fitnessTitle,
+                subtitle: AppLocalizations.of(
+                  context,
+                ).fitnessNotificationChannel,
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    settings: const RouteSettings(name: FitnessPage.routeName),
+                    builder: (context) => const FitnessPage(),
                   ),
                 ),
               ),

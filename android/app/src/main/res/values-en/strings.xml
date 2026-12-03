@@ -23,4 +23,7 @@
     <!-- The single line shown when the widget is not configured or has no data yet. -->
     <string name="widget_setup_required">Tap to set up</string>
     <string name="widget_data_unavailable">Open the app to sync</string>
+    <string name="fitness_timer_title">Workout timer</string>
+    <string name="fitness_timer_alerts">Workout interval alerts</string>
+    <string name="fitness_timer_failed">Workout interrupted. Reopen the workout page to check and resume.</string>
 </resources>

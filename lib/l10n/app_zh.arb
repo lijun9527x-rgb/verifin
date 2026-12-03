@@ -3378,5 +3378,144 @@
   "recurringSkipConfirm": "跳过 {date} 的这一次记账？",
   "@recurringSkipConfirm": {"placeholders": {"date": {"type": "String"}}},
   "recurringSkipDone": "已跳过，不会再次补记",
-  "recurringTradingHint": "打开应用时补记；新规则默认从明天开始"
+  "recurringTradingHint": "打开应用时补记；新规则默认从明天开始",
+  "fitnessTitle": "运动",
+  "fitnessSubtitle": "按计划练，计时自动衔接",
+  "fitnessSettings": "训练设置",
+  "fitnessReady": "准备开始今天的训练",
+  "fitnessFoundation": "第 1～2 周 · 基础训练",
+  "fitnessProgression": "第 3～4 周 · 进阶训练",
+  "fitnessStage": "训练阶段",
+  "fitnessRounds": "训练轮数",
+  "fitnessRest": "动作间休息",
+  "fitnessRoundRest": "轮间休息",
+  "fitnessRoundCount": "{count} 轮",
+  "fitnessRound": "第 {count} 轮",
+  "fitnessSeconds": "{count} 秒",
+  "fitnessReps": "{count} 次",
+  "fitnessPlanSummary": "{rounds} 轮 · 动作间休息 {rest} 秒 · 轮间休息 {roundRest} 秒",
+  "fitnessStart": "开始训练",
+  "fitnessPause": "暂停",
+  "fitnessResume": "继续训练",
+  "fitnessPaused": "训练已暂停",
+  "fitnessComplete": "完成当前动作",
+  "fitnessSkip": "跳过当前步骤",
+  "fitnessStop": "结束本次训练",
+  "fitnessStopConfirm": "结束后将停止本次计时和提醒。确定结束吗？",
+  "fitnessFinished": "本次训练完成",
+  "fitnessManualHint": "按自己的节奏做，做完点完成",
+  "fitnessAutoHint": "到点自动进入下一步并提醒",
+  "fitnessProgress": "已完成 {done} / {total} 个步骤",
+  "fitnessNext": "接下来：{step}",
+  "fitnessInstructions": "动作说明与注意事项",
+  "fitnessWarmup": "热身",
+  "fitnessStretch": "练后拉伸",
+  "fitnessPlan": "训练流程 · 正式训练展示第一轮",
+  "fitnessHowItWorks": "热身 → 正式训练 → 拉伸。按次数的动作需手动完成，计时动作和休息自动衔接。退出页面或锁屏后仍继续；可从训练通知操作。提醒声音和震动遵循系统通知、静音与勿扰设置。全程时长随动作速度和休息设置变化。",
+  "fitnessSettingsHint": "设置保存后用于下一次训练。进阶版将左右腿拆开确认；两个阶段都由你主动选择。热身中的绕环、浅蹲按次数完成，不强制赶时间。",
+  "fitnessPermissionRequired": "请在系统中允许应用通知，并开启运动计时与动作提醒通知。允许后再开始或继续训练。",
+  "fitnessUnavailable": "运动计时需要 Android 原生服务，请使用包含此功能的 Android 安装包。",
+  "fitnessOperationFailed": "运动操作失败，请重试并核对当前训练状态。",
+  "fitnessInterrupted": "训练曾中断，现已暂停。请确认当前动作后继续。",
+  "fitnessRetry": "重新读取状态",
+  "fitnessOpenNotifications": "打开通知设置",
+  "fitnessCueRest": "动作完成当前动作",
+  "fitnessCueMove": "该开始下一个动作了",
+  "fitnessCueWarmup": "开始热身动作",
+  "fitnessCueStretch": "开始拉伸动作",
+  "fitnessNotificationChannel": "运动计时",
+  "fitnessAlertChannel": "运动动作与休息提醒",
+  "fitnessMarch": "原地高抬腿走",
+  "fitnessMarchTip": "原地走路并抬高膝盖，配合摆臂，不用跳。保持自然呼吸。",
+  "fitnessArms": "手臂大绕环",
+  "fitnessArmsTarget": "向前、向后各 15 圈",
+  "fitnessArmsTip": "缓慢向前、向后绕动双臂，放松肩颈。做完两侧方向后点完成。",
+  "fitnessHips": "髋部绕环",
+  "fitnessHipsTarget": "左右各 10 圈",
+  "fitnessHipsTip": "双脚站稳，缓慢左右转动髋部，幅度以舒适为准。",
+  "fitnessShallowSquat": "浅蹲起",
+  "fitnessSquat": "徒手深蹲",
+  "fitnessSquatTip": "双脚略宽于肩，脚尖微微向外。吸气时向后坐，呼气站起。膝盖顺着脚尖，不内扣，后背保持自然挺直；只蹲到能控制的深度。",
+  "fitnessWallPushup": "扶墙／扶桌俯卧撑",
+  "fitnessLowPushup": "低支撑俯卧撑",
+  "fitnessPushupTip": "使用稳固的支撑面，身体保持一条直线。屈肘时吸气，推起时呼气，手肘朝斜后方约 45 度。进阶可降低支撑面或选择跪姿。",
+  "fitnessBridge": "臀桥",
+  "fitnessHoldBridge": "臀桥 · 顶部停顿",
+  "fitnessBridgeTip": "仰卧屈膝，双脚踩地。呼气时用臀部抬起髋部，到肩、髋、膝成一直线停 1 秒，再吸气缓慢放下，不要反弓腰。",
+  "fitnessHoldBridgeTip": "臀桥顶到肩、髋、膝成一直线，夹紧臀部停 2～3 秒，再缓慢放下。不要为了抬高而反弓腰。",
+  "fitnessW": "俯卧 W 字拉背",
+  "fitnessWTip": "俯卧，眼睛朝下，脖子放松。呼气时将手肘拉向腰部两侧呈 W 字，肩胛骨向中间收拢，停 1 秒再还原，不要耸肩。",
+  "fitnessKneePlank": "跪姿平板支撑",
+  "fitnessPlank": "标准平板支撑",
+  "fitnessPlankTip": "手肘撑地，大臂垂直。收紧腹部，保持头、背、臀部成一直线，均匀呼吸，不憋气。腰酸或姿势无法维持时提前结束当前动作。",
+  "fitnessSplitLeft": "扶墙保加利亚深蹲 · 左腿",
+  "fitnessSplitRight": "扶墙保加利亚深蹲 · 右腿",
+  "fitnessSplitTip": "后脚放在不高于膝盖的稳固低凳或沙发边，单手扶墙。重心放在前脚，吸气向下，呼气站起。左腿步骤是左脚在前；右腿步骤换右脚在前。保持可控幅度。",
+  "fitnessRestTip": "放松并均匀呼吸，可喝一小口水。休息结束会自动提醒下一步；需要更久可暂停。",
+  "fitnessQuadLeft": "大腿前侧拉伸 · 左侧",
+  "fitnessQuadRight": "大腿前侧拉伸 · 右侧",
+  "fitnessQuadTip": "站稳并扶墙，抓住同侧脚踝轻轻向臀部靠近，保持舒适，不要猛拉。",
+  "fitnessGluteLeft": "臀部拉伸 · 左侧",
+  "fitnessGluteRight": "臀部拉伸 · 右侧",
+  "fitnessGluteTip": "坐下或仰卧，将一侧脚踝搭在另一侧膝上，轻轻拉近大腿，保持自然呼吸。",
+  "fitnessChild": "婴儿式放松",
+  "fitnessChildTip": "跪坐在脚后跟上，双手向前伸展，缓慢呼吸；根据舒适程度调整幅度，可提前结束。",
+  "@fitnessRoundCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@fitnessRound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@fitnessSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@fitnessReps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@fitnessPlanSummary": {
+    "placeholders": {
+      "rounds": {
+        "type": "int"
+      },
+      "rest": {
+        "type": "int"
+      },
+      "roundRest": {
+        "type": "int"
+      }
+    }
+  },
+  "@fitnessProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@fitnessNext": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  }
 }

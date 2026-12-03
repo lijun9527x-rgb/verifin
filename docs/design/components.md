@@ -14,6 +14,8 @@ Veri Fin 已有的**可复用 widget / 弹窗 helper / 对话框 / 纯函数**�
 
 ## 族 1 — 布局脚手架 / 页面容器
 
+运动模块：`FitnessPage`（`pages/fitness_page.dart`）复用 `VeriPage`、`VeriHeader`、`VeriCard`、`SettingsRow`、`AnchoredMenuChoice` 和 `UnsavedChangesGuard`；`FitnessController`（`app/fitness/fitness_controller.dart`）由根 Controller 持有独立 notifier，经 `FitnessPort` 注入 Android 或测试实现；`FitnessSettings` / `FitnessStep` / `buildFitnessPlan` / `fitnessCountdown`（`app/fitness/fitness_plan.dart`）提供偏好解析、训练流程与倒计时格式化。`AppFitnessBridge` 复用 `verifin/app` 单通道。生命周期、通知与数据范围见 [运动计时](../dev/fitness.md)。
+
 交易日领域模块 `app/trading_calendar.dart` 提供 `TradingCalendarService`（完整年度校验、文件缓存与联网）、`TradingCalendarYear`、`tradingDateKey` 和 `shanghaiDate`；`dueDatesFor` 接受可空交易日查询，未知日期停止推进。界面经 Controller 的 `syncTradingCalendar`、`nextTradingDate`、`skipNextTradingOccurrence` 操作，不直接联网。
 
 预算圆环用 `VeriBudgetRing`（`chart_painters.dart`，内部是 `fl_chart` 环形图），参数为 value/trackColor/progressColor/center/strokeWidth；轨底 + 进度弧两段，中心内容由调用方给，禁止内外白线。

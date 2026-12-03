@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:verifin/app/entry_sheets.dart';
 import 'package:verifin/app/platform_bridge.dart';
 import 'package:verifin/app/veri_fin_scope.dart';
 import 'package:verifin/pages/shell.dart';
+import 'package:verifin/pages/fitness_page.dart';
+import 'package:verifin/pages/profile_info_page.dart';
 import 'support/test_harness.dart';
 
 void main() {
@@ -73,5 +77,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(NumberPadSheet), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('运动通知路由不丢弃记账应用的编辑草稿，连点不重复打开', (tester) async {
+    await pumpShell(tester);
+    final navigator = Navigator.of(tester.element(find.byType(VeriFinShell)));
+    final editor = navigator.push<void>(
+      MaterialPageRoute<void>(builder: (_) => const ProfileInfoPage()),
+    );
+    await tester.pumpAndSettle();
+    final controller = VeriFinScope.of(
+      tester.element(find.byType(ProfileInfoPage)),
+    );
+    final original = controller.profile.nickname;
+    await tester.enterText(find.byType(TextField).first, '尚未保存的昵称');
+    await tester.pump();
+    final opening = AppFitnessBridge.handleRoute();
+    await tester.pumpAndSettle();
+    await AppFitnessBridge.handleRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(FitnessPage), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await opening;
+    expect(find.byType(ProfileInfoPage), findsOneWidget);
+    expect(find.text('尚未保存的昵称'), findsOneWidget);
+    expect(controller.profile.nickname, original);
+    // Dispose the unsaved editor deliberately; do not save or discard through navigation.
+    await tester.pumpWidget(const SizedBox());
+    unawaited(editor);
   });
 }

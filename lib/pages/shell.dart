@@ -19,6 +19,7 @@ import 'ai_entry_sheet.dart';
 import 'assets_pages.dart';
 import 'capture_entry.dart';
 import 'entry_detail_page.dart';
+import 'fitness_page.dart';
 import 'home_page.dart';
 import 'profile_pages.dart';
 import 'reports_page.dart';
@@ -89,9 +90,14 @@ class _VeriFinShellState extends State<VeriFinShell> {
     AppCaptureBridge.setQuickEntryHandler(_openQuickEntryFromPlatform);
     AppCaptureBridge.setSharedCaptureHandler(_openSharedCaptureFromPlatform);
     AppWidgetBridge.setRouteHandler(_openWidgetRouteFromPlatform);
+    AppFitnessBridge.setRouteHandler(_openFitnessFromPlatform);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       // 同意与引导由外部门卫完成后才构建本壳。
       await AppLockSessionScope.waitUntilUnlocked(context);
+      if (!mounted) return;
+      if (await AppFitnessBridge.consumeRoute()) {
+        await _openFitnessFromPlatform();
+      }
       if (!mounted) {
         return;
       }
@@ -146,6 +152,7 @@ class _VeriFinShellState extends State<VeriFinShell> {
     AppCaptureBridge.clearQuickEntryHandler();
     AppCaptureBridge.clearSharedCaptureHandler();
     AppWidgetBridge.clearRouteHandler();
+    AppFitnessBridge.setRouteHandler(null);
     _pageController.removeListener(_trackScrollVelocity);
     _pageController.dispose();
     super.dispose();
@@ -611,6 +618,33 @@ class _VeriFinShellState extends State<VeriFinShell> {
     };
     if (target != null && target != _index) {
       _goToTab(target);
+    }
+  }
+
+  bool _openingFitness = false;
+
+  Future<void> _openFitnessFromPlatform() async {
+    if (_openingFitness) return;
+    _openingFitness = true;
+    try {
+      await AppLockSessionScope.waitUntilUnlocked(context);
+      if (!mounted) return;
+      var alreadyOpen = false;
+      // Inspect the top route without popping editors or discarding their drafts.
+      Navigator.of(context).popUntil((route) {
+        alreadyOpen = route.settings.name == FitnessPage.routeName;
+        return true;
+      });
+      if (!alreadyOpen) {
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(
+            settings: const RouteSettings(name: FitnessPage.routeName),
+            builder: (_) => const FitnessPage(),
+          ),
+        );
+      }
+    } finally {
+      _openingFitness = false;
     }
   }
 }

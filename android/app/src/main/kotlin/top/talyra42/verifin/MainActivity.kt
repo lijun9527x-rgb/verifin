@@ -37,6 +37,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 class MainActivity : FlutterFragmentActivity() {
     private var channel: MethodChannel? = null
     private var widgetPreview: WidgetPreviewBridge? = null
+    private var fitnessBridge: FitnessTimerBridge? = null
+    private var pendingFitnessRoute = false
     private var pendingQuickEntryIntent = false
     private var pendingWidgetRoute: Map<String, String>? = null
     private var pendingCaptureImageUri: Uri? = null
@@ -51,6 +53,7 @@ class MainActivity : FlutterFragmentActivity() {
         // 或最近任务回到应用时凭空弹出记账键盘、或重跑一次 OCR）。只有真正的新
         // 启动才登记这些一次性入口。
         if (savedInstanceState == null) {
+            pendingFitnessRoute = intent?.action == FitnessTimerService.ACTION_OPEN
             rememberQuickEntryIntent(intent)
             rememberWidgetRouteIntent(intent)
             rememberCaptureIntent(intent)
@@ -64,9 +67,24 @@ class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         widgetPreview = WidgetPreviewBridge(this)
+        fitnessBridge = FitnessTimerBridge(this)
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL_NAME)
         channel?.setMethodCallHandler { call, result ->
             when (call.method) {
+                "fitnessPermission", "fitnessState", "fitnessCommand" -> fitnessBridge!!.handle(call, result)
+                "fitnessOpenNotificationSettings" -> {
+                    val settingsIntent = if (Build.VERSION.SDK_INT >= 26) {
+                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                    } else {
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+                    }
+                    startActivity(settingsIntent)
+                    result.success(null)
+                }
+                "fitnessConsumeRoute" -> {
+                    result.success(pendingFitnessRoute)
+                    pendingFitnessRoute = false
+                }
                 "renderWidgetPreview" -> widgetPreview!!.handle(call, result)
                 "widgetInstanceCounts" -> widgetPreview!!.handle(call, result)
                 "openApp" -> widgetPreview!!.handle(call, result)
@@ -157,6 +175,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     override fun onDestroy() {
+        fitnessBridge?.close()
         widgetPreview?.close()
         super.onDestroy()
     }
@@ -164,6 +183,10 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (intent.action == FitnessTimerService.ACTION_OPEN) {
+            pendingFitnessRoute = true
+            channel?.invokeMethod("openFitness", null)
+        }
         if (intent.action == ACTION_QUICK_ENTRY) {
             // Keep the event pending until Dart acknowledges it. The shell may
             // not be mounted yet (consent/onboarding/app lock), in which case
@@ -979,6 +1002,7 @@ class MainActivity : FlutterFragmentActivity() {
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (fitnessBridge?.onPermissionResult(requestCode) == true) return
         if (requestCode != REQUEST_WRITE_DOWNLOADS) {
             return
         }

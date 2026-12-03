@@ -5263,4 +5263,283 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recurringTradingHint =>
       'Posted when the app opens; new rules start tomorrow by default';
+
+  @override
+  String get fitnessTitle => 'Workout';
+
+  @override
+  String get fitnessSubtitle => 'Your routine, with automatic intervals';
+
+  @override
+  String get fitnessSettings => 'Workout settings';
+
+  @override
+  String get fitnessReady => 'Ready for your workout';
+
+  @override
+  String get fitnessFoundation => 'Weeks 1–2 · Foundation';
+
+  @override
+  String get fitnessProgression => 'Weeks 3–4 · Progression';
+
+  @override
+  String get fitnessStage => 'Training stage';
+
+  @override
+  String get fitnessRounds => 'Rounds';
+
+  @override
+  String get fitnessRest => 'Exercise rest';
+
+  @override
+  String get fitnessRoundRest => 'Round rest';
+
+  @override
+  String fitnessRoundCount(int count) {
+    return '$count rounds';
+  }
+
+  @override
+  String fitnessRound(int count) {
+    return 'Round $count';
+  }
+
+  @override
+  String fitnessSeconds(int count) {
+    return '$count seconds';
+  }
+
+  @override
+  String fitnessReps(int count) {
+    return '$count reps';
+  }
+
+  @override
+  String fitnessPlanSummary(int rounds, int rest, int roundRest) {
+    return '$rounds rounds · ${rest}s exercise rest · ${roundRest}s round rest';
+  }
+
+  @override
+  String get fitnessStart => 'Start workout';
+
+  @override
+  String get fitnessPause => 'Pause';
+
+  @override
+  String get fitnessResume => 'Resume';
+
+  @override
+  String get fitnessPaused => 'Workout paused';
+
+  @override
+  String get fitnessComplete => 'Done · continue';
+
+  @override
+  String get fitnessSkip => 'Skip this step';
+
+  @override
+  String get fitnessStop => 'End workout';
+
+  @override
+  String get fitnessStopConfirm =>
+      'End this workout and stop its timer and reminders?';
+
+  @override
+  String get fitnessFinished => 'Workout complete';
+
+  @override
+  String get fitnessManualHint => 'Go at your own pace, then tap Done';
+
+  @override
+  String get fitnessAutoHint =>
+      'The next step starts automatically with a reminder';
+
+  @override
+  String fitnessProgress(int done, int total) {
+    return '$done of $total steps complete';
+  }
+
+  @override
+  String fitnessNext(String step) {
+    return 'Next: $step';
+  }
+
+  @override
+  String get fitnessInstructions => 'Instructions and technique';
+
+  @override
+  String get fitnessWarmup => 'Warm-up';
+
+  @override
+  String get fitnessStretch => 'Cool-down';
+
+  @override
+  String get fitnessPlan => 'Routine · first training round shown';
+
+  @override
+  String get fitnessHowItWorks =>
+      'Warm up → training → cool down. Complete rep-based movements manually; timed movements and rests advance automatically. Timing continues when you leave or lock the screen. Control it from the workout notification. Sound and vibration follow system notification, silent and Do Not Disturb settings. Total time depends on your pace and rest settings.';
+
+  @override
+  String get fitnessSettingsHint =>
+      'Saved settings apply to your next workout. Confirm each leg separately in the progression routine. Choose your stage yourself. Warm-up circles and shallow squats are completed by reps without rushing.';
+
+  @override
+  String get fitnessPermissionRequired =>
+      'Allow app notifications and enable workout timer and interval alert channels in system settings, then start or resume.';
+
+  @override
+  String get fitnessUnavailable =>
+      'Workout timing requires the Android native service. Use an Android build that includes this feature.';
+
+  @override
+  String get fitnessOperationFailed =>
+      'The workout operation failed. Retry and check the current state.';
+
+  @override
+  String get fitnessInterrupted =>
+      'This workout was interrupted and is now paused. Check the current step before resuming.';
+
+  @override
+  String get fitnessRetry => 'Reload state';
+
+  @override
+  String get fitnessOpenNotifications => 'Open notification settings';
+
+  @override
+  String get fitnessCueRest => 'Movement complete · start resting';
+
+  @override
+  String get fitnessCueMove => 'Time for the next movement';
+
+  @override
+  String get fitnessCueWarmup => 'Start the warm-up movement';
+
+  @override
+  String get fitnessCueStretch => 'Start the stretch';
+
+  @override
+  String get fitnessNotificationChannel => 'Workout timer';
+
+  @override
+  String get fitnessAlertChannel => 'Workout interval alerts';
+
+  @override
+  String get fitnessMarch => 'March in place';
+
+  @override
+  String get fitnessMarchTip =>
+      'March in place with raised knees and swinging arms. No jumping; breathe naturally.';
+
+  @override
+  String get fitnessArms => 'Arm circles';
+
+  @override
+  String get fitnessArmsTarget => '15 forward, 15 backward';
+
+  @override
+  String get fitnessArmsTip =>
+      'Circle your arms slowly forward and backward, keeping shoulders relaxed. Tap Done after both directions.';
+
+  @override
+  String get fitnessHips => 'Hip circles';
+
+  @override
+  String get fitnessHipsTarget => '10 circles each direction';
+
+  @override
+  String get fitnessHipsTip =>
+      'Stand steadily and slowly circle your hips in both directions within a comfortable range.';
+
+  @override
+  String get fitnessShallowSquat => 'Shallow squats';
+
+  @override
+  String get fitnessSquat => 'Bodyweight squats';
+
+  @override
+  String get fitnessSquatTip =>
+      'Feet slightly wider than shoulders, toes turned out slightly. Inhale as you sit back; exhale as you stand. Keep knees aligned with toes and your back neutral. Use a depth you can control.';
+
+  @override
+  String get fitnessWallPushup => 'Wall / table push-ups';
+
+  @override
+  String get fitnessLowPushup => 'Lower incline push-ups';
+
+  @override
+  String get fitnessPushupTip =>
+      'Use a stable support and keep your body straight. Inhale as you lower, exhale as you push up. Keep elbows angled back about 45 degrees. Progress by lowering the support or using knee push-ups.';
+
+  @override
+  String get fitnessBridge => 'Glute bridges';
+
+  @override
+  String get fitnessHoldBridge => 'Glute bridges · hold at top';
+
+  @override
+  String get fitnessBridgeTip =>
+      'Lie on your back with bent knees and feet planted. Exhale and lift with your glutes until shoulders, hips and knees align. Hold one second, then lower slowly while inhaling. Avoid arching your lower back.';
+
+  @override
+  String get fitnessHoldBridgeTip =>
+      'Lift until shoulders, hips and knees align. Squeeze your glutes for 2–3 seconds, then lower slowly. Avoid arching your back for extra height.';
+
+  @override
+  String get fitnessW => 'Prone W pulls';
+
+  @override
+  String get fitnessWTip =>
+      'Lie face down with your gaze down and neck relaxed. Exhale as you pull elbows toward your waist into a W, bringing shoulder blades together. Pause one second, then release without shrugging.';
+
+  @override
+  String get fitnessKneePlank => 'Knee plank';
+
+  @override
+  String get fitnessPlank => 'Forearm plank';
+
+  @override
+  String get fitnessPlankTip =>
+      'Place elbows under shoulders and brace your abdomen. Keep head, back and hips aligned and breathe evenly. End the step early if your lower back aches or form breaks down.';
+
+  @override
+  String get fitnessSplitLeft => 'Supported split squat · left leg';
+
+  @override
+  String get fitnessSplitRight => 'Supported split squat · right leg';
+
+  @override
+  String get fitnessSplitTip =>
+      'Rest your rear foot on a stable support no higher than your knee and hold a wall. Keep weight over the front foot; inhale down and exhale up. Left means left foot in front; switch for the right step. Use a controlled range.';
+
+  @override
+  String get fitnessRestTip =>
+      'Relax and breathe evenly; take a small sip of water if needed. The next step starts with a reminder. Pause if you need more time.';
+
+  @override
+  String get fitnessQuadLeft => 'Quad stretch · left';
+
+  @override
+  String get fitnessQuadRight => 'Quad stretch · right';
+
+  @override
+  String get fitnessQuadTip =>
+      'Stand with wall support and gently bring your ankle toward your glutes. Stay comfortable; do not pull forcefully.';
+
+  @override
+  String get fitnessGluteLeft => 'Glute stretch · left';
+
+  @override
+  String get fitnessGluteRight => 'Glute stretch · right';
+
+  @override
+  String get fitnessGluteTip =>
+      'Sit or lie down, place one ankle over the opposite knee and gently draw the thigh closer. Breathe naturally.';
+
+  @override
+  String get fitnessChild => 'Child’s pose';
+
+  @override
+  String get fitnessChildTip =>
+      'Sit back toward your heels and reach your arms forward while breathing slowly. Adjust for comfort and finish early if needed.';
 }

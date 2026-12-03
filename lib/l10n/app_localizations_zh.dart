@@ -5100,4 +5100,271 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recurringTradingHint => '打开应用时补记；新规则默认从明天开始';
+
+  @override
+  String get fitnessTitle => '运动';
+
+  @override
+  String get fitnessSubtitle => '按计划练，计时自动衔接';
+
+  @override
+  String get fitnessSettings => '训练设置';
+
+  @override
+  String get fitnessReady => '准备开始今天的训练';
+
+  @override
+  String get fitnessFoundation => '第 1～2 周 · 基础训练';
+
+  @override
+  String get fitnessProgression => '第 3～4 周 · 进阶训练';
+
+  @override
+  String get fitnessStage => '训练阶段';
+
+  @override
+  String get fitnessRounds => '训练轮数';
+
+  @override
+  String get fitnessRest => '动作间休息';
+
+  @override
+  String get fitnessRoundRest => '轮间休息';
+
+  @override
+  String fitnessRoundCount(int count) {
+    return '$count 轮';
+  }
+
+  @override
+  String fitnessRound(int count) {
+    return '第 $count 轮';
+  }
+
+  @override
+  String fitnessSeconds(int count) {
+    return '$count 秒';
+  }
+
+  @override
+  String fitnessReps(int count) {
+    return '$count 次';
+  }
+
+  @override
+  String fitnessPlanSummary(int rounds, int rest, int roundRest) {
+    return '$rounds 轮 · 动作间休息 $rest 秒 · 轮间休息 $roundRest 秒';
+  }
+
+  @override
+  String get fitnessStart => '开始训练';
+
+  @override
+  String get fitnessPause => '暂停';
+
+  @override
+  String get fitnessResume => '继续训练';
+
+  @override
+  String get fitnessPaused => '训练已暂停';
+
+  @override
+  String get fitnessComplete => '完成当前动作';
+
+  @override
+  String get fitnessSkip => '跳过当前步骤';
+
+  @override
+  String get fitnessStop => '结束本次训练';
+
+  @override
+  String get fitnessStopConfirm => '结束后将停止本次计时和提醒。确定结束吗？';
+
+  @override
+  String get fitnessFinished => '本次训练完成';
+
+  @override
+  String get fitnessManualHint => '按自己的节奏做，做完点完成';
+
+  @override
+  String get fitnessAutoHint => '到点自动进入下一步并提醒';
+
+  @override
+  String fitnessProgress(int done, int total) {
+    return '已完成 $done / $total 个步骤';
+  }
+
+  @override
+  String fitnessNext(String step) {
+    return '接下来：$step';
+  }
+
+  @override
+  String get fitnessInstructions => '动作说明与注意事项';
+
+  @override
+  String get fitnessWarmup => '热身';
+
+  @override
+  String get fitnessStretch => '练后拉伸';
+
+  @override
+  String get fitnessPlan => '训练流程 · 正式训练展示第一轮';
+
+  @override
+  String get fitnessHowItWorks =>
+      '热身 → 正式训练 → 拉伸。按次数的动作需手动完成，计时动作和休息自动衔接。退出页面或锁屏后仍继续；可从训练通知操作。提醒声音和震动遵循系统通知、静音与勿扰设置。全程时长随动作速度和休息设置变化。';
+
+  @override
+  String get fitnessSettingsHint =>
+      '设置保存后用于下一次训练。进阶版将左右腿拆开确认；两个阶段都由你主动选择。热身中的绕环、浅蹲按次数完成，不强制赶时间。';
+
+  @override
+  String get fitnessPermissionRequired =>
+      '请在系统中允许应用通知，并开启运动计时与动作提醒通知。允许后再开始或继续训练。';
+
+  @override
+  String get fitnessUnavailable => '运动计时需要 Android 原生服务，请使用包含此功能的 Android 安装包。';
+
+  @override
+  String get fitnessOperationFailed => '运动操作失败，请重试并核对当前训练状态。';
+
+  @override
+  String get fitnessInterrupted => '训练曾中断，现已暂停。请确认当前动作后继续。';
+
+  @override
+  String get fitnessRetry => '重新读取状态';
+
+  @override
+  String get fitnessOpenNotifications => '打开通知设置';
+
+  @override
+  String get fitnessCueRest => '动作完成当前动作';
+
+  @override
+  String get fitnessCueMove => '该开始下一个动作了';
+
+  @override
+  String get fitnessCueWarmup => '开始热身动作';
+
+  @override
+  String get fitnessCueStretch => '开始拉伸动作';
+
+  @override
+  String get fitnessNotificationChannel => '运动计时';
+
+  @override
+  String get fitnessAlertChannel => '运动动作与休息提醒';
+
+  @override
+  String get fitnessMarch => '原地高抬腿走';
+
+  @override
+  String get fitnessMarchTip => '原地走路并抬高膝盖，配合摆臂，不用跳。保持自然呼吸。';
+
+  @override
+  String get fitnessArms => '手臂大绕环';
+
+  @override
+  String get fitnessArmsTarget => '向前、向后各 15 圈';
+
+  @override
+  String get fitnessArmsTip => '缓慢向前、向后绕动双臂，放松肩颈。做完两侧方向后点完成。';
+
+  @override
+  String get fitnessHips => '髋部绕环';
+
+  @override
+  String get fitnessHipsTarget => '左右各 10 圈';
+
+  @override
+  String get fitnessHipsTip => '双脚站稳，缓慢左右转动髋部，幅度以舒适为准。';
+
+  @override
+  String get fitnessShallowSquat => '浅蹲起';
+
+  @override
+  String get fitnessSquat => '徒手深蹲';
+
+  @override
+  String get fitnessSquatTip =>
+      '双脚略宽于肩，脚尖微微向外。吸气时向后坐，呼气站起。膝盖顺着脚尖，不内扣，后背保持自然挺直；只蹲到能控制的深度。';
+
+  @override
+  String get fitnessWallPushup => '扶墙／扶桌俯卧撑';
+
+  @override
+  String get fitnessLowPushup => '低支撑俯卧撑';
+
+  @override
+  String get fitnessPushupTip =>
+      '使用稳固的支撑面，身体保持一条直线。屈肘时吸气，推起时呼气，手肘朝斜后方约 45 度。进阶可降低支撑面或选择跪姿。';
+
+  @override
+  String get fitnessBridge => '臀桥';
+
+  @override
+  String get fitnessHoldBridge => '臀桥 · 顶部停顿';
+
+  @override
+  String get fitnessBridgeTip =>
+      '仰卧屈膝，双脚踩地。呼气时用臀部抬起髋部，到肩、髋、膝成一直线停 1 秒，再吸气缓慢放下，不要反弓腰。';
+
+  @override
+  String get fitnessHoldBridgeTip =>
+      '臀桥顶到肩、髋、膝成一直线，夹紧臀部停 2～3 秒，再缓慢放下。不要为了抬高而反弓腰。';
+
+  @override
+  String get fitnessW => '俯卧 W 字拉背';
+
+  @override
+  String get fitnessWTip =>
+      '俯卧，眼睛朝下，脖子放松。呼气时将手肘拉向腰部两侧呈 W 字，肩胛骨向中间收拢，停 1 秒再还原，不要耸肩。';
+
+  @override
+  String get fitnessKneePlank => '跪姿平板支撑';
+
+  @override
+  String get fitnessPlank => '标准平板支撑';
+
+  @override
+  String get fitnessPlankTip =>
+      '手肘撑地，大臂垂直。收紧腹部，保持头、背、臀部成一直线，均匀呼吸，不憋气。腰酸或姿势无法维持时提前结束当前动作。';
+
+  @override
+  String get fitnessSplitLeft => '扶墙保加利亚深蹲 · 左腿';
+
+  @override
+  String get fitnessSplitRight => '扶墙保加利亚深蹲 · 右腿';
+
+  @override
+  String get fitnessSplitTip =>
+      '后脚放在不高于膝盖的稳固低凳或沙发边，单手扶墙。重心放在前脚，吸气向下，呼气站起。左腿步骤是左脚在前；右腿步骤换右脚在前。保持可控幅度。';
+
+  @override
+  String get fitnessRestTip => '放松并均匀呼吸，可喝一小口水。休息结束会自动提醒下一步；需要更久可暂停。';
+
+  @override
+  String get fitnessQuadLeft => '大腿前侧拉伸 · 左侧';
+
+  @override
+  String get fitnessQuadRight => '大腿前侧拉伸 · 右侧';
+
+  @override
+  String get fitnessQuadTip => '站稳并扶墙，抓住同侧脚踝轻轻向臀部靠近，保持舒适，不要猛拉。';
+
+  @override
+  String get fitnessGluteLeft => '臀部拉伸 · 左侧';
+
+  @override
+  String get fitnessGluteRight => '臀部拉伸 · 右侧';
+
+  @override
+  String get fitnessGluteTip => '坐下或仰卧，将一侧脚踝搭在另一侧膝上，轻轻拉近大腿，保持自然呼吸。';
+
+  @override
+  String get fitnessChild => '婴儿式放松';
+
+  @override
+  String get fitnessChildTip => '跪坐在脚后跟上，双手向前伸展，缓慢呼吸；根据舒适程度调整幅度，可提前结束。';
 }

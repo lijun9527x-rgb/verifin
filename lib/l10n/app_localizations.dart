@@ -9159,6 +9159,492 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'打开应用时补记；新规则默认从明天开始'**
   String get recurringTradingHint;
+
+  /// No description provided for @fitnessTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'运动'**
+  String get fitnessTitle;
+
+  /// No description provided for @fitnessSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'按计划练，计时自动衔接'**
+  String get fitnessSubtitle;
+
+  /// No description provided for @fitnessSettings.
+  ///
+  /// In zh, this message translates to:
+  /// **'训练设置'**
+  String get fitnessSettings;
+
+  /// No description provided for @fitnessReady.
+  ///
+  /// In zh, this message translates to:
+  /// **'准备开始今天的训练'**
+  String get fitnessReady;
+
+  /// No description provided for @fitnessFoundation.
+  ///
+  /// In zh, this message translates to:
+  /// **'第 1～2 周 · 基础训练'**
+  String get fitnessFoundation;
+
+  /// No description provided for @fitnessProgression.
+  ///
+  /// In zh, this message translates to:
+  /// **'第 3～4 周 · 进阶训练'**
+  String get fitnessProgression;
+
+  /// No description provided for @fitnessStage.
+  ///
+  /// In zh, this message translates to:
+  /// **'训练阶段'**
+  String get fitnessStage;
+
+  /// No description provided for @fitnessRounds.
+  ///
+  /// In zh, this message translates to:
+  /// **'训练轮数'**
+  String get fitnessRounds;
+
+  /// No description provided for @fitnessRest.
+  ///
+  /// In zh, this message translates to:
+  /// **'动作间休息'**
+  String get fitnessRest;
+
+  /// No description provided for @fitnessRoundRest.
+  ///
+  /// In zh, this message translates to:
+  /// **'轮间休息'**
+  String get fitnessRoundRest;
+
+  /// No description provided for @fitnessRoundCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 轮'**
+  String fitnessRoundCount(int count);
+
+  /// No description provided for @fitnessRound.
+  ///
+  /// In zh, this message translates to:
+  /// **'第 {count} 轮'**
+  String fitnessRound(int count);
+
+  /// No description provided for @fitnessSeconds.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 秒'**
+  String fitnessSeconds(int count);
+
+  /// No description provided for @fitnessReps.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 次'**
+  String fitnessReps(int count);
+
+  /// No description provided for @fitnessPlanSummary.
+  ///
+  /// In zh, this message translates to:
+  /// **'{rounds} 轮 · 动作间休息 {rest} 秒 · 轮间休息 {roundRest} 秒'**
+  String fitnessPlanSummary(int rounds, int rest, int roundRest);
+
+  /// No description provided for @fitnessStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始训练'**
+  String get fitnessStart;
+
+  /// No description provided for @fitnessPause.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂停'**
+  String get fitnessPause;
+
+  /// No description provided for @fitnessResume.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续训练'**
+  String get fitnessResume;
+
+  /// No description provided for @fitnessPaused.
+  ///
+  /// In zh, this message translates to:
+  /// **'训练已暂停'**
+  String get fitnessPaused;
+
+  /// No description provided for @fitnessComplete.
+  ///
+  /// In zh, this message translates to:
+  /// **'完成当前动作'**
+  String get fitnessComplete;
+
+  /// No description provided for @fitnessSkip.
+  ///
+  /// In zh, this message translates to:
+  /// **'跳过当前步骤'**
+  String get fitnessSkip;
+
+  /// No description provided for @fitnessStop.
+  ///
+  /// In zh, this message translates to:
+  /// **'结束本次训练'**
+  String get fitnessStop;
+
+  /// No description provided for @fitnessStopConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'结束后将停止本次计时和提醒。确定结束吗？'**
+  String get fitnessStopConfirm;
+
+  /// No description provided for @fitnessFinished.
+  ///
+  /// In zh, this message translates to:
+  /// **'本次训练完成'**
+  String get fitnessFinished;
+
+  /// No description provided for @fitnessManualHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'按自己的节奏做，做完点完成'**
+  String get fitnessManualHint;
+
+  /// No description provided for @fitnessAutoHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'到点自动进入下一步并提醒'**
+  String get fitnessAutoHint;
+
+  /// No description provided for @fitnessProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'已完成 {done} / {total} 个步骤'**
+  String fitnessProgress(int done, int total);
+
+  /// No description provided for @fitnessNext.
+  ///
+  /// In zh, this message translates to:
+  /// **'接下来：{step}'**
+  String fitnessNext(String step);
+
+  /// No description provided for @fitnessInstructions.
+  ///
+  /// In zh, this message translates to:
+  /// **'动作说明与注意事项'**
+  String get fitnessInstructions;
+
+  /// No description provided for @fitnessWarmup.
+  ///
+  /// In zh, this message translates to:
+  /// **'热身'**
+  String get fitnessWarmup;
+
+  /// No description provided for @fitnessStretch.
+  ///
+  /// In zh, this message translates to:
+  /// **'练后拉伸'**
+  String get fitnessStretch;
+
+  /// No description provided for @fitnessPlan.
+  ///
+  /// In zh, this message translates to:
+  /// **'训练流程 · 正式训练展示第一轮'**
+  String get fitnessPlan;
+
+  /// No description provided for @fitnessHowItWorks.
+  ///
+  /// In zh, this message translates to:
+  /// **'热身 → 正式训练 → 拉伸。按次数的动作需手动完成，计时动作和休息自动衔接。退出页面或锁屏后仍继续；可从训练通知操作。提醒声音和震动遵循系统通知、静音与勿扰设置。全程时长随动作速度和休息设置变化。'**
+  String get fitnessHowItWorks;
+
+  /// No description provided for @fitnessSettingsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'设置保存后用于下一次训练。进阶版将左右腿拆开确认；两个阶段都由你主动选择。热身中的绕环、浅蹲按次数完成，不强制赶时间。'**
+  String get fitnessSettingsHint;
+
+  /// No description provided for @fitnessPermissionRequired.
+  ///
+  /// In zh, this message translates to:
+  /// **'请在系统中允许应用通知，并开启运动计时与动作提醒通知。允许后再开始或继续训练。'**
+  String get fitnessPermissionRequired;
+
+  /// No description provided for @fitnessUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'运动计时需要 Android 原生服务，请使用包含此功能的 Android 安装包。'**
+  String get fitnessUnavailable;
+
+  /// No description provided for @fitnessOperationFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'运动操作失败，请重试并核对当前训练状态。'**
+  String get fitnessOperationFailed;
+
+  /// No description provided for @fitnessInterrupted.
+  ///
+  /// In zh, this message translates to:
+  /// **'训练曾中断，现已暂停。请确认当前动作后继续。'**
+  String get fitnessInterrupted;
+
+  /// No description provided for @fitnessRetry.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新读取状态'**
+  String get fitnessRetry;
+
+  /// No description provided for @fitnessOpenNotifications.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开通知设置'**
+  String get fitnessOpenNotifications;
+
+  /// No description provided for @fitnessCueRest.
+  ///
+  /// In zh, this message translates to:
+  /// **'动作完成当前动作'**
+  String get fitnessCueRest;
+
+  /// No description provided for @fitnessCueMove.
+  ///
+  /// In zh, this message translates to:
+  /// **'该开始下一个动作了'**
+  String get fitnessCueMove;
+
+  /// No description provided for @fitnessCueWarmup.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始热身动作'**
+  String get fitnessCueWarmup;
+
+  /// No description provided for @fitnessCueStretch.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始拉伸动作'**
+  String get fitnessCueStretch;
+
+  /// No description provided for @fitnessNotificationChannel.
+  ///
+  /// In zh, this message translates to:
+  /// **'运动计时'**
+  String get fitnessNotificationChannel;
+
+  /// No description provided for @fitnessAlertChannel.
+  ///
+  /// In zh, this message translates to:
+  /// **'运动动作与休息提醒'**
+  String get fitnessAlertChannel;
+
+  /// No description provided for @fitnessMarch.
+  ///
+  /// In zh, this message translates to:
+  /// **'原地高抬腿走'**
+  String get fitnessMarch;
+
+  /// No description provided for @fitnessMarchTip.
+  ///
+  /// In zh, this message translates to:
+  /// **'原地走路并抬高膝盖，配合摆臂，不用跳。保持自然呼吸。'**
+  String get fitnessMarchTip;
+
+  /// No description provided for @fitnessArms.
+  ///
+  /// In zh, this message translates to:
+  /// **'手臂大绕环'**
+  String get fitnessArms;
+
+  /// No description provided for @fitnessArmsTarget.
+  ///
+  /// In zh, this message translates to:
+  /// **'向前、向后各 15 圈'**
+  String get fitnessArmsTarget;
+
+  /// No description provided for @fitnessArmsTip.
+  ///
+  /// In zh, this message translates to:
+  /// **'缓慢向前、向后绕动双臂，放松肩颈。做完两侧方向后点完成。'**
+  String get fitnessArmsTip;
+
+  /// No description provided for @fitnessHips.
+  ///
+  /// In zh, this message translates to:
+  /// **'髋部绕环'**
+  String get fitnessHips;
+
+  /// No description provided for @fitnessHipsTarget.
+  ///
+  /// In zh, this message translates to:
+  /// **'左右各 10 圈'**
+  String get fitnessHipsTarget;
+
+  /// No description provided for @fitnessHipsTip.
+  ///
+  /// In zh, this message translates to:
+  /// **'双脚站稳，缓慢左右转动髋部，幅度以舒适为准。'**
+  String get fitnessHipsTip;
+
+  /// No description provided for @fitnessShallowSquat.
+  ///
+  /// In zh, this message translates to:
+  /// **'浅蹲起'**
+  String get fitnessShallowSquat;
+
+  /// No description provided for @fitnessSquat.
+  ///
+  /// In zh, this message translates to:
+  /// **'徒手深蹲'**
+  String get fitnessSquat;
+
+  /// No description provided for @fitnessSquatTip.
+  ///
+  /// In zh, this message translates to:
+  /// **'双脚略宽于肩，脚尖微微向外。吸气时向后坐，呼气站起。膝盖顺着脚尖，不内扣，后背保持自然挺直；只蹲到能控制的深度。'**
+  String get fitnessSquatTip;
+
+  /// No description provided for @fitnessWallPushup.
+  ///
+  /// In zh, this message translates to:
+  /// **'扶墙／扶桌俯卧撑'**
+  String get fitnessWallPushup;
+
+  /// No description provided for @fitnessLowPushup.
+  ///
+  /// In zh, this message translates to:
+  /// **'低支撑俯卧撑'**
+  String get fitnessLowPushup;
+
+  /// No description provided for @fitnessPushupTip.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用稳固的支撑面，身体保持一条直线。屈肘时吸气，推起时呼气，手肘朝斜后方约 45 度。进阶可降低支撑面或选择跪姿。'**
+  String get fitnessPushupTip;
+
+  /// No description provided for @fitnessBridge.
+  ///
+  /// In zh, this message translates to:
+  /// **'臀桥'**
+  String get fitnessBridge;
+
+  /// No description provided for @fitnessHoldBridge.
+  ///
+  /// In zh, this message translates to:
+  /// **'臀桥 · 顶部停顿'**
+  String get fitnessHoldBridge;
+
+  /// No description provided for @fitnessBridgeTip.
+  ///
+  /// In zh, this message translates to:
+  /// **'仰卧屈膝，双脚踩地。呼气时用臀部抬起髋部，到肩、髋、膝成一直线停 1 秒，再吸气缓慢放下，不要反弓腰。'**
+  String get fitnessBridgeTip;
+
+  /// No description provided for @fitnessHoldBridgeTip.
+  ///
+  /// In zh, this message translates to:
+  /// **'臀桥顶到肩、髋、膝成一直线，夹紧臀部停 2～3 秒，再缓慢放下。不要为了抬高而反弓腰。'**
+  String get fitnessHoldBridgeTip;
+
+  /// No description provided for @fitnessW.
+  ///
+  /// In zh, this message translates to:
+  /// **'俯卧 W 字拉背'**
+  String get fitnessW;
+
+  /// No description provided for @fitnessWTip.
+  ///
+  /// In zh, this message translates to:
+  /// **'俯卧，眼睛朝下，脖子放松。呼气时将手肘拉向腰部两侧呈 W 字，肩胛骨向中间收拢，停 1 秒再还原，不要耸肩。'**
+  String get fitnessWTip;
+
+  /// No description provided for @fitnessKneePlank.
+  ///
+  /// In zh, this message translates to:
+  /// **'跪姿平板支撑'**
+  String get fitnessKneePlank;
+
+  /// No description provided for @fitnessPlank.
+  ///
+  /// In zh, this message translates to:
+  /// **'标准平板支撑'**
+  String get fitnessPlank;
+
+  /// No description provided for @fitnessPlankTip.
+  ///
+  /// In zh, this message translates to:
+  /// **'手肘撑地，大臂垂直。收紧腹部，保持头、背、臀部成一直线，均匀呼吸，不憋气。腰酸或姿势无法维持时提前结束当前动作。'**
+  String get fitnessPlankTip;
+
+  /// No description provided for @fitnessSplitLeft.
+  ///
+  /// In zh, this message translates to:
+  /// **'扶墙保加利亚深蹲 · 左腿'**
+  String get fitnessSplitLeft;
+
+  /// No description provided for @fitnessSplitRight.
+  ///
+  /// In zh, this message translates to:
+  /// **'扶墙保加利亚深蹲 · 右腿'**
+  String get fitnessSplitRight;
+
+  /// No description provided for @fitnessSplitTip.
+  ///
+  /// In zh, this message translates to:
+  /// **'后脚放在不高于膝盖的稳固低凳或沙发边，单手扶墙。重心放在前脚，吸气向下，呼气站起。左腿步骤是左脚在前；右腿步骤换右脚在前。保持可控幅度。'**
+  String get fitnessSplitTip;
+
+  /// No description provided for @fitnessRestTip.
+  ///
+  /// In zh, this message translates to:
+  /// **'放松并均匀呼吸，可喝一小口水。休息结束会自动提醒下一步；需要更久可暂停。'**
+  String get fitnessRestTip;
+
+  /// No description provided for @fitnessQuadLeft.
+  ///
+  /// In zh, this message translates to:
+  /// **'大腿前侧拉伸 · 左侧'**
+  String get fitnessQuadLeft;
+
+  /// No description provided for @fitnessQuadRight.
+  ///
+  /// In zh, this message translates to:
+  /// **'大腿前侧拉伸 · 右侧'**
+  String get fitnessQuadRight;
+
+  /// No description provided for @fitnessQuadTip.
+  ///
+  /// In zh, this message translates to:
+  /// **'站稳并扶墙，抓住同侧脚踝轻轻向臀部靠近，保持舒适，不要猛拉。'**
+  String get fitnessQuadTip;
+
+  /// No description provided for @fitnessGluteLeft.
+  ///
+  /// In zh, this message translates to:
+  /// **'臀部拉伸 · 左侧'**
+  String get fitnessGluteLeft;
+
+  /// No description provided for @fitnessGluteRight.
+  ///
+  /// In zh, this message translates to:
+  /// **'臀部拉伸 · 右侧'**
+  String get fitnessGluteRight;
+
+  /// No description provided for @fitnessGluteTip.
+  ///
+  /// In zh, this message translates to:
+  /// **'坐下或仰卧，将一侧脚踝搭在另一侧膝上，轻轻拉近大腿，保持自然呼吸。'**
+  String get fitnessGluteTip;
+
+  /// No description provided for @fitnessChild.
+  ///
+  /// In zh, this message translates to:
+  /// **'婴儿式放松'**
+  String get fitnessChild;
+
+  /// No description provided for @fitnessChildTip.
+  ///
+  /// In zh, this message translates to:
+  /// **'跪坐在脚后跟上，双手向前伸展，缓慢呼吸；根据舒适程度调整幅度，可提前结束。'**
+  String get fitnessChildTip;
 }
 
 class _AppLocalizationsDelegate

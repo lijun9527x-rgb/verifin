@@ -52,6 +52,7 @@ third_party/                  # 本地 vendor 源码（jdenticon_dart、liquid_g
 - 冷启动的附件读取只允许取元数据列（`id/entry_id/sort_order/mime_type/byte_size`），**不得整列取回 `data_url`**：旧库里它可能内嵌几十~上百 MB base64，整列读回即 OOM；旧字节只经 `loadAttachmentDataUrl(id)` 逐条读，迁移完成后由 `dropLegacyAttachmentData()` 去列并 VACUUM。
 - 主题、语言、触感、面板配置、备份设置、AI 配置等偏好类小数据走 `LocalKeyValueStore`。新增偏好优先参考主题/语言的独立 `ValueNotifier`，避免继续扩大全树 `notifyListeners()`。
 - 只维护 Android；保留生产原生实现与测试注入/stub 边界，禁止重新引入浏览器适配。真实存储、图片、文件能力不得落到测试 stub。
+- 运动计时独立于账目：`VeriFinController.fitness` 持有独立通知器，偏好 `fitnessSettingsKey` 与 Android 原生会话检查点均仅设备本地，不进账目备份、不随账目初始化清除。计时权威是 `FitnessTimerService` 的单调时钟，Flutter 只读取状态；次数动作禁止按估算时长自动完成。契约与设备验收见 `docs/dev/fitness.md`。
 
 ## 文档地图
 

@@ -31,6 +31,7 @@ import 'series_math.dart';
 import 'ledger_math.dart';
 import 'ledger_data_validation.dart';
 import 'logging/app_logger.dart';
+import 'fitness/fitness_controller.dart';
 import 'models.dart';
 import 'recurring.dart';
 import 'trading_calendar.dart';
@@ -66,8 +67,10 @@ const Set<String> _knownBackupDataKeys = <String>{
 };
 
 // 偏好类 KV 键（库级私有以便各 part 共享）。全部 `verifin.*.v1` 键集中在此，
-// 仅两处例外：软件日志 `verifin.logs.v1`（logging/app_logger.dart，自管读写）；
+// 软件日志 `verifin.logs.v1`（logging/app_logger.dart）自管读写；
 // 应用锁 `verifin.app_lock.v1` 的哈希格式在 app_lock.dart、键仍在下表。
+// 运动偏好键 fitnessSettingsKey 在 fitness/fitness_controller.dart，
+// 与 Android 原生训练检查点一起独立于账本，不随账目初始化或备份变化。
 // 新增偏好键一律加进本表，并确认「初始化清除/备份豁免」清单是否需要覆盖它。
 const String _themeKey = 'verifin.theme.v1';
 const String _themeColorKey = 'verifin.theme_color.v1';
@@ -240,6 +243,12 @@ class VeriFinController extends ChangeNotifier
   /// 软件日志入口，供「软件日志」页读取；未注入时为 null。
   AppLogger? get logger => _logger;
 
+  FitnessController? _fitness;
+
+  /// Independent notifier: countdown refreshes never rebuild ledger screens.
+  FitnessController get fitness =>
+      _fitness ??= FitnessController(store: _store, logger: _logger);
+
   /// 附件字节入口，供绘制层取图片 provider。
   AttachmentStore get attachmentStore => _attachmentStore;
 
@@ -249,6 +258,7 @@ class VeriFinController extends ChangeNotifier
 
   @override
   void dispose() {
+    _fitness?.dispose();
     themePreferenceListenable.dispose();
     themeColorPreferenceListenable.dispose();
     localePreferenceListenable.dispose();

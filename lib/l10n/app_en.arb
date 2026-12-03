@@ -2071,5 +2071,144 @@
   "recurringSkipConfirm": "Skip the occurrence on {date}?",
   "@recurringSkipConfirm": {"placeholders": {"date": {"type": "String"}}},
   "recurringSkipDone": "Skipped; it will not be posted again",
-  "recurringTradingHint": "Posted when the app opens; new rules start tomorrow by default"
+  "recurringTradingHint": "Posted when the app opens; new rules start tomorrow by default",
+  "fitnessTitle": "Workout",
+  "fitnessSubtitle": "Your routine, with automatic intervals",
+  "fitnessSettings": "Workout settings",
+  "fitnessReady": "Ready for your workout",
+  "fitnessFoundation": "Weeks 1–2 · Foundation",
+  "fitnessProgression": "Weeks 3–4 · Progression",
+  "fitnessStage": "Training stage",
+  "fitnessRounds": "Rounds",
+  "fitnessRest": "Exercise rest",
+  "fitnessRoundRest": "Round rest",
+  "fitnessRoundCount": "{count} rounds",
+  "fitnessRound": "Round {count}",
+  "fitnessSeconds": "{count} seconds",
+  "fitnessReps": "{count} reps",
+  "fitnessPlanSummary": "{rounds} rounds · {rest}s exercise rest · {roundRest}s round rest",
+  "fitnessStart": "Start workout",
+  "fitnessPause": "Pause",
+  "fitnessResume": "Resume",
+  "fitnessPaused": "Workout paused",
+  "fitnessComplete": "Done · continue",
+  "fitnessSkip": "Skip this step",
+  "fitnessStop": "End workout",
+  "fitnessStopConfirm": "End this workout and stop its timer and reminders?",
+  "fitnessFinished": "Workout complete",
+  "fitnessManualHint": "Go at your own pace, then tap Done",
+  "fitnessAutoHint": "The next step starts automatically with a reminder",
+  "fitnessProgress": "{done} of {total} steps complete",
+  "fitnessNext": "Next: {step}",
+  "fitnessInstructions": "Instructions and technique",
+  "fitnessWarmup": "Warm-up",
+  "fitnessStretch": "Cool-down",
+  "fitnessPlan": "Routine · first training round shown",
+  "fitnessHowItWorks": "Warm up → training → cool down. Complete rep-based movements manually; timed movements and rests advance automatically. Timing continues when you leave or lock the screen. Control it from the workout notification. Sound and vibration follow system notification, silent and Do Not Disturb settings. Total time depends on your pace and rest settings.",
+  "fitnessSettingsHint": "Saved settings apply to your next workout. Confirm each leg separately in the progression routine. Choose your stage yourself. Warm-up circles and shallow squats are completed by reps without rushing.",
+  "fitnessPermissionRequired": "Allow app notifications and enable workout timer and interval alert channels in system settings, then start or resume.",
+  "fitnessUnavailable": "Workout timing requires the Android native service. Use an Android build that includes this feature.",
+  "fitnessOperationFailed": "The workout operation failed. Retry and check the current state.",
+  "fitnessInterrupted": "This workout was interrupted and is now paused. Check the current step before resuming.",
+  "fitnessRetry": "Reload state",
+  "fitnessOpenNotifications": "Open notification settings",
+  "fitnessCueRest": "Movement complete · start resting",
+  "fitnessCueMove": "Time for the next movement",
+  "fitnessCueWarmup": "Start the warm-up movement",
+  "fitnessCueStretch": "Start the stretch",
+  "fitnessNotificationChannel": "Workout timer",
+  "fitnessAlertChannel": "Workout interval alerts",
+  "fitnessMarch": "March in place",
+  "fitnessMarchTip": "March in place with raised knees and swinging arms. No jumping; breathe naturally.",
+  "fitnessArms": "Arm circles",
+  "fitnessArmsTarget": "15 forward, 15 backward",
+  "fitnessArmsTip": "Circle your arms slowly forward and backward, keeping shoulders relaxed. Tap Done after both directions.",
+  "fitnessHips": "Hip circles",
+  "fitnessHipsTarget": "10 circles each direction",
+  "fitnessHipsTip": "Stand steadily and slowly circle your hips in both directions within a comfortable range.",
+  "fitnessShallowSquat": "Shallow squats",
+  "fitnessSquat": "Bodyweight squats",
+  "fitnessSquatTip": "Feet slightly wider than shoulders, toes turned out slightly. Inhale as you sit back; exhale as you stand. Keep knees aligned with toes and your back neutral. Use a depth you can control.",
+  "fitnessWallPushup": "Wall / table push-ups",
+  "fitnessLowPushup": "Lower incline push-ups",
+  "fitnessPushupTip": "Use a stable support and keep your body straight. Inhale as you lower, exhale as you push up. Keep elbows angled back about 45 degrees. Progress by lowering the support or using knee push-ups.",
+  "fitnessBridge": "Glute bridges",
+  "fitnessHoldBridge": "Glute bridges · hold at top",
+  "fitnessBridgeTip": "Lie on your back with bent knees and feet planted. Exhale and lift with your glutes until shoulders, hips and knees align. Hold one second, then lower slowly while inhaling. Avoid arching your lower back.",
+  "fitnessHoldBridgeTip": "Lift until shoulders, hips and knees align. Squeeze your glutes for 2–3 seconds, then lower slowly. Avoid arching your back for extra height.",
+  "fitnessW": "Prone W pulls",
+  "fitnessWTip": "Lie face down with your gaze down and neck relaxed. Exhale as you pull elbows toward your waist into a W, bringing shoulder blades together. Pause one second, then release without shrugging.",
+  "fitnessKneePlank": "Knee plank",
+  "fitnessPlank": "Forearm plank",
+  "fitnessPlankTip": "Place elbows under shoulders and brace your abdomen. Keep head, back and hips aligned and breathe evenly. End the step early if your lower back aches or form breaks down.",
+  "fitnessSplitLeft": "Supported split squat · left leg",
+  "fitnessSplitRight": "Supported split squat · right leg",
+  "fitnessSplitTip": "Rest your rear foot on a stable support no higher than your knee and hold a wall. Keep weight over the front foot; inhale down and exhale up. Left means left foot in front; switch for the right step. Use a controlled range.",
+  "fitnessRestTip": "Relax and breathe evenly; take a small sip of water if needed. The next step starts with a reminder. Pause if you need more time.",
+  "fitnessQuadLeft": "Quad stretch · left",
+  "fitnessQuadRight": "Quad stretch · right",
+  "fitnessQuadTip": "Stand with wall support and gently bring your ankle toward your glutes. Stay comfortable; do not pull forcefully.",
+  "fitnessGluteLeft": "Glute stretch · left",
+  "fitnessGluteRight": "Glute stretch · right",
+  "fitnessGluteTip": "Sit or lie down, place one ankle over the opposite knee and gently draw the thigh closer. Breathe naturally.",
+  "fitnessChild": "Child’s pose",
+  "fitnessChildTip": "Sit back toward your heels and reach your arms forward while breathing slowly. Adjust for comfort and finish early if needed.",
+  "@fitnessRoundCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@fitnessRound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@fitnessSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@fitnessReps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@fitnessPlanSummary": {
+    "placeholders": {
+      "rounds": {
+        "type": "int"
+      },
+      "rest": {
+        "type": "int"
+      },
+      "roundRest": {
+        "type": "int"
+      }
+    }
+  },
+  "@fitnessProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@fitnessNext": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  }
 }

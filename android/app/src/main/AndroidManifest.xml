@@ -5,6 +5,11 @@
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <!-- 记账提醒本地通知（flutter_local_notifications）。 -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- User-started exercise interval timer; no sensors or activity tracking. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- 记账提醒改用精确闹钟：Doze / 国产 ROM 后台限制下，inexact 调度常被系统无限
          推迟、根本不显示（历史上「设了提醒却收不到」的根因）。USE_EXACT_ALARM 在
@@ -110,6 +115,15 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <service
+            android:name=".FitnessTimerService"
+            android:exported="false"
+            android:stopWithTask="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-initiated exercise interval timer with sub-minute audible rest and exercise cues while the screen is locked; stops on completion or explicit stop." />
+        </service>
         <service
             android:name=".QuickEntryTileService"
             android:exported="true"

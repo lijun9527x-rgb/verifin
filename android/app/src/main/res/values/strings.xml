@@ -25,4 +25,7 @@
     <!-- 组件在未配置 / 拿不到数据时显示的唯一一行（不展示任何金额）。 -->
     <string name="widget_setup_required">点击进入配置</string>
     <string name="widget_data_unavailable">打开应用同步数据</string>
+    <string name="fitness_timer_title">运动计时</string>
+    <string name="fitness_timer_alerts">运动动作与休息提醒</string>
+    <string name="fitness_timer_failed">训练已中断，请重新打开运动页面核对并继续。</string>
 </resources>
