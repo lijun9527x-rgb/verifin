@@ -1,9 +1,11 @@
 import 'dart:collection';
+import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
 import '../../l10n/app_localizations.dart';
 import 'ai_agent_engine.dart';
+import 'ai_agent_tool.dart';
 import 'ai_agent_event.dart';
 import 'ai_agent_message.dart';
 import 'ai_agent_step.dart';
@@ -94,9 +96,17 @@ class AiChatRequest {
     required this.mode,
     required this.streamTransport,
     required this.completeTransport,
+    this.imageUrls = const [],
+    this.taskContext = '',
+    this.draftTools = const [],
+    this.onTurnFinished,
   });
 
   final String text;
+  final List<String> imageUrls;
+  final String taskContext;
+  final Future<void> Function()? onTurnFinished;
+  final List<AiAgentTool> draftTools;
   final AiLedgerSnapshot ledger;
   final AppLocalizations l10n;
   final MoneyCodeDisplay moneyCodeDisplay;
@@ -187,7 +197,7 @@ class AiChatSessionController extends ChangeNotifier {
 
   void send(AiChatRequest request) {
     final text = request.text.trim();
-    if (text.isEmpty || _streaming) return;
+    if (text.isEmpty && request.imageUrls.isEmpty || _streaming) return;
     final priorMessages = _priorMessages();
     final assistant = AiChatMessage(
       role: AiChatRole.assistant,
@@ -240,6 +250,9 @@ class AiChatSessionController extends ChangeNotifier {
           ),
           priorMessages: priorMessages,
           userInput: text,
+          imageUrls: request.imageUrls,
+          taskContext: request.taskContext,
+          additionalTools: request.draftTools,
           cancellation: cancellation,
         )
         .listen(
@@ -247,7 +260,11 @@ class AiChatSessionController extends ChangeNotifier {
           onError: (Object error, StackTrace stackTrace) {
             _handleStreamError(requestId, request, error, stackTrace);
           },
-          onDone: () => _handleDone(requestId, request),
+          onDone: () {
+            final finish = request.onTurnFinished;
+            if (finish != null) unawaited(finish());
+            _handleDone(requestId, request);
+          },
           cancelOnError: true,
         );
   }
@@ -329,7 +346,7 @@ class AiChatSessionController extends ChangeNotifier {
           e.stepId,
           status: AiAgentStepStatus.succeeded,
           summary: presentAiToolResultSummary(request.l10n, e.result),
-          incrementSuccessfulToolCalls: true,
+          incrementSuccessfulToolCalls: e.result.countsAsLedgerQuery,
         );
         if (e.result.display != null) {
           _updateActiveAssistant(
@@ -469,7 +486,8 @@ class AiChatSessionController extends ChangeNotifier {
   List<AiTextMessage> _priorMessages() {
     return <AiTextMessage>[
       for (final message in _messages)
-        if (!message.localOnly &&
+        if (message.bookId == _selectedBookId &&
+            !message.localOnly &&
             message.status == AiChatMessageStatus.done &&
             message.text.trim().isNotEmpty)
           AiTextMessage(

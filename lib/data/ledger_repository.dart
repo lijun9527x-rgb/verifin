@@ -210,6 +210,7 @@ class SqliteLedgerRepository implements LedgerRepository {
     String? expected,
     String? next, {
     LedgerDataSnapshot? batch,
+    LedgerDataSnapshot? expectedLedger,
   }) => _enqueueWrite(() async {
     final entries = batch?.entries.map(_entryToRow).toList();
     final categories = batch == null
@@ -218,11 +219,40 @@ class SqliteLedgerRepository implements LedgerRepository {
     final accounts = batch == null
         ? null
         : _indexed(batch.accounts, _accountToRow).toList();
+    final groups = batch?.accountGroups.map(_groupToRow).toList();
     await _db.transaction((txn) async {
       final old = (await txn.query(
         'reconciliation_draft',
       )).firstOrNull?['payload'];
       if (old != expected) throw StateError('Stale reconciliation');
+      if (expectedLedger != null) {
+        final expectedTables = <String, List<Map<String, Object?>>>{
+          'entries': expectedLedger.entries.map(_entryToRow).toList(),
+          'accounts': _indexed(expectedLedger.accounts, _accountToRow).toList(),
+          'categories': _indexed(
+            expectedLedger.categories,
+            _categoryToRow,
+          ).toList(),
+          'account_groups': expectedLedger.accountGroups
+              .map(_groupToRow)
+              .toList(),
+          'asset_month_snapshots': expectedLedger.assetSnapshots
+              .map(_assetSnapshotToRow)
+              .toList(),
+        };
+        for (final table in expectedTables.entries) {
+          final current = _byId(await txn.query(table.key));
+          final wanted = _byId(table.value);
+          if (current.length != wanted.length ||
+              wanted.entries.any(
+                (e) =>
+                    current[e.key] == null ||
+                    !_sameRow(current[e.key]!, e.value),
+              )) {
+            throw StateError('Ledger changed before reconciliation commit');
+          }
+        }
+      }
       await txn.delete('reconciliation_draft');
       if (next != null) {
         await txn.insert('reconciliation_draft', {'id': 1, 'payload': next});
@@ -235,6 +265,7 @@ class SqliteLedgerRepository implements LedgerRepository {
       );
       await _replaceInTxn(txn, 'categories', categories!);
       await _replaceInTxn(txn, 'accounts', accounts!);
+      await _replaceInTxn(txn, 'account_groups', groups!);
       await _replaceInTxn(
         txn,
         'asset_month_snapshots',
@@ -245,6 +276,7 @@ class SqliteLedgerRepository implements LedgerRepository {
       _seedSnapshot('entries', entries!);
       _seedSnapshot('categories', categories!);
       _seedSnapshot('accounts', accounts!);
+      _seedSnapshot('account_groups', groups!);
     }
   });
 

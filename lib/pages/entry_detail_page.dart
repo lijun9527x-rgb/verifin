@@ -31,6 +31,7 @@ class EntryDetailPage extends StatefulWidget {
     required this.initialAmount,
     this.initialAccountId,
     this.initialDraft,
+    this.initialEntryId,
   }) : draftEntry = null,
        draftExtraAccounts = null,
        draftExtraCategories = null,
@@ -52,9 +53,13 @@ class EntryDetailPage extends StatefulWidget {
        draftExtraTags = extraTags,
        initialAmount = entry.amount,
        initialAccountId = null,
-       initialDraft = null;
+       initialDraft = null,
+       initialEntryId = null;
 
   final double initialAmount;
+
+  /// Local stable ID for a pending AI payment; never supplied by the model.
+  final String? initialEntryId;
   final String? initialAccountId;
 
   /// AI 解析出的草稿：非空时预填表单并显示复核提示，供用户确认/修改后落账。
@@ -124,7 +129,9 @@ class _EntryDetailPageState extends State<EntryDetailPage> {
   bool _saving = false;
   bool _saved = false;
   late final String _entryId =
-      widget.draftEntry?.id ?? DateTime.now().microsecondsSinceEpoch.toString();
+      widget.draftEntry?.id ??
+      widget.initialEntryId ??
+      DateTime.now().microsecondsSinceEpoch.toString();
   LedgerEntry? _initialEntryDraft;
   List<String>? _initialAttachmentIds;
   LedgerEntry? _savedResult;

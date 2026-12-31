@@ -267,6 +267,8 @@ mixin _ControllerOps on ChangeNotifier, _ControllerState {
       balanceByAccountId: <String, double>{
         for (final account in accounts) account.id: accountBalance(account),
       },
+      reconciliationEntries: _entries.where((e) => e.bookId == bookId).toList(),
+      assetSnapshots: _assetSnapshots.where((s) => s.bookId == bookId).toList(),
       monthlyAssetTotals: Map.unmodifiable({
         for (final month in _assetSnapshots)
           if (month.bookId == bookId &&

@@ -5491,4 +5491,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fitnessChildTip => '跪坐在脚后跟上，双手向前伸展，缓慢呼吸；根据舒适程度调整幅度，可提前结束。';
+
+  @override
+  String get aiImageMessage => '已发送图片';
+
+  @override
+  String get aiDraftOperations => '待确认操作';
+
+  @override
+  String get aiDraftObservation => '截图观察';
+
+  @override
+  String get aiDraftUnmatched => '待核实归属';
+
+  @override
+  String get aiDraftPaused => '核对已暂停';
+
+  @override
+  String get aiDraftPayment => '交易草稿';
+
+  @override
+  String get aiDraftResume => '继续核对';
+
+  @override
+  String get aiDraftRevoked => '上次确认已撤销，请重新核对后继续';
+
+  @override
+  String get aiDraftEditChat => '可在聊天中修改这些操作';
 }

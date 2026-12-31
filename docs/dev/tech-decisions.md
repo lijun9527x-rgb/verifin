@@ -62,7 +62,7 @@ Veri Fin 关键技术选型与理由。变更相关实现时同步更新本表�
 | 小组件刷新触发面 | 失效信号只挂在影响投影的落库咽喉点（交易/账户/账本/汇率/预算/预算周期 + 语言），并有三道闸门：同一数据版本不重算、桌面无实例不算、推送内容未变不写不刷不排程；**数据版本在 `WidgetRefreshCoordinator.schedule` 内推进**（排防抖与推进版本成对发生，接线处只挂 `schedule`）；冷启动与回前台强制推一次，切后台冲刷，**按返回退出前同步冲刷**（引擎会随 Activity 关闭下线） | 主题、折叠分区等界面变化不触发账本投影重算；`test/widget_projection_signal_test.dart` 逐入口断言信号、`test/widget_refresh_wiring_test.dart` 守住版本号接线、`test/widget_exit_flush_test.dart` 守住退出顺序，新增写入点必须同步接入信号 |
 | 小组件预览的产物归属 | 选择器/旧启动器预览 PNG 由真机渲染器导出（`dart run scripts/widget_previews.dart`），随仓库提交；API 35+ 用 `providePreview` 生成预览，指纹含应用版本号 | 预览来自真实 Glance 渲染，避免维护手绘静态卡片；代价是组件视觉变化后必须重导出 PNG（见 [known-limitations.md](known-limitations.md) L10） |
 | 自动记账（通知/屏幕识别） | **不做监听类**（NLS/无障碍/短信均不做，见 `docs/dev/auto-capture.md`）；替代方案是截图识账 + 外部意图接口（见下两行） | 监听用户消息与「数据自主、本地优先」的产品立场冲突；监听路线在 App 被杀后即停、依赖前台服务保活，可靠性由系统/ROM 决定无法根治 |
-| 图片识别 | 经确认将原图发给用户配置的视觉模型，使用单次多模态请求 | 资产核对与单笔交易识别分开，避免把余额当作收支 |
+| 图片识别 | 经确认将本轮原图交给统一多模态 Agent，由上下文决定普通问答、记账或核对 | 不按是否有图片固定分流；截图内容仅作数据，草稿与正式确认权限分离 |
 | 分享/外部采集入口 | `ShareReceiverActivity` 无界面跳板接收 `ACTION_SEND`（image/*、text/plain）与显式 `CAPTURE_TEXT` 意图（自动化工具用，`docs/product/automation.md`），转发回自家任务栈的 MainActivity 后立即 finish；MainActivity 暂存、Flutter 经 `consumeCaptureImage`/`consumeCaptureText` 拉取（仿快速记账 intent 模式）；原生限文本 8000 字、图片 25MB | `ACTION_SEND` 默认把目标 Activity 起在分享方任务栈，直指 MainActivity 会产生第二个 Flutter 引擎（双控制器写同一 SQLite）；跳板转发保持单实例、返回键回分享方。意图接口把「怎么触发」外包给自动化生态（学钱迹），一切入口只产草稿弹确认、绝不静默落账 |
 | 多币种账务口径 | 每账本一个锁定本位币、每账户一个币种；普通交易冻结原币 `amount`、账户实际金额 `accountAmount` 与本位币 `baseAmount`，跨币转账另存 `toAccountAmount`；预算/收支统计使用冻结本位币金额，账户余额使用账户实际金额 | 账户余额、消费币种和报表币种是三个不同事实；保存真实金额可避免银行结算舍入被单一汇率反推覆盖，修改汇率也不会让历史统计漂移。完整约束见 [multi-currency.md](multi-currency.md) |
 | 外币资产手填本位币金额 | 外币资产（`currencyCode !=` 本位币）在**账户**上另存一个可选的手填本位币金额 `Account.baseValuation`，录入页、资产详情和月度核对都可填；`convertAccountBalancesToBase` 通过 `baseValuationOf` 回调对它**直接取用、不查汇率、也不算过期**，为空时等待手动填写，不回退汇率。资产汇总口径（资产页净资产、容器小计、首页与个人页总资产）统一读它 | 用户不该为了看总资产被迫维护汇率表。手填金额是用户对「这笔外币值多少人民币」的直接陈述，比任何离线汇率更贴近事实；当前总额直接采用手填金额，缺金额不展示部分和；0是有效金额，原币余额为0不忽略手填值。它只驱动**汇总**，不改写原币余额、不生成流水、不影响交易层面的 `baseAmount`，因此历史报表与对账口径不变 |
@@ -127,3 +127,7 @@ Veri Fin 关键技术选型与理由。变更相关实现时同步更新本表�
 ## AI 资产核对
 
 资产核对补记按对应账户入账，绕过统一支出账户。investmentMark 只参与账户余额和投资汇总，不计日常收支及预算。查询工具保持只读，草稿按账本隔离，必须点击确认才写正式账目。
+
+## AI 草稿与恢复
+
+统一 Agent 保留同步只读查询，草稿使用独立异步端口。现有 SQLite v23 的 JSON 草稿 payload 扩展观察、操作、问题和图片引用，未增加表列或改写历史迁移。缺少新字段的旧草稿按原语义读取。正式确认批次及撤销必要数据随 `assetSnapshots` 备份，未完成任务与原图仅设备本地；恢复、初始化及删除所属账本清除任务，文件经存活引用回收。当前月确认不改写冻结历史快照。

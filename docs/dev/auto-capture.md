@@ -6,9 +6,9 @@ Veri Fin 本体不监听任何通知或屏幕：不注册 `NotificationListenerS
 
 ## 路线 A · 截图识别
 
-- 底栏 AI 支持多图更新资产。AI 记账弹层保留单笔交易识别。分享图片后先选用途。
+- 底栏 AI、截图入口和分享图片进入同一个图文对话。Agent 结合上下文选择普通图片问答、交易草稿或资产核对；用途不明先询问。AI 记账弹层的已有单笔入口保留。
 - 用户确认发送后，原图作为 image_url 发送到兼容视觉模型。PNG、JPEG、WebP 合计最多 12 MB，最多 6 张。
-- 截图不写入账本、日志或聊天历史。
+- 截图不写入日志或文字聊天历史；核对任务在本机私有存储保存原图引用，结束或取消后回收。
 - App 内相册选图、拍照附件与头像读取完成后立即删除 `image_picker` 在应用缓存里的副本；
   相册原图不变，失败也会清理应用缓存副本。
 - 其他 App 分享的 `content://` 图片由原生层分块读取并累计大小，超过 25 MB 立即停止，不做全量 `readBytes()` 后再检查。
@@ -24,8 +24,8 @@ Veri Fin 本体不监听任何通知或屏幕：不注册 `NotificationListenerS
 ## 共同约定
 
 - **AI 为硬门槛**：两条路线都依赖 `AiSettings`，未配置时入口引导去 AI 设置页；主推本地 Ollama/LM Studio（文本不出设备）。
-- 图片请求使用独立多模态消息。纯文本分享继续走文本解析。
-- **无新增数据表**：草稿当场确认或放弃，不落库；新增偏好仅为设备本地 KV，不进备份。
+- 图片作为本轮多模态消息进入统一 Agent，文字和图片同时理解。纯文本分享继续复用已有交易解析入口。
+- 核对与聊天交易草稿持久化在 SQLite `reconciliation_draft` JSON，未完成任务不进备份；正式批次记录随快照备份。恢复备份会清除旧任务。
 - 资产变更由用户核对确认后保存。AI 不直接操作数据库。
 
 ## 明确不做
@@ -40,7 +40,7 @@ Veri Fin 本体不监听任何通知或屏幕：不注册 `NotificationListenerS
 
 ## 实现落点
 
-- `lib/app/ai/ai_snapshot.dart` 校验视觉模型的响应，`lib/pages/ai_asset_review.dart` 展示资产核对页。
+- `lib/app/ai/ai_agent_engine.dart` 统一图文及工具循环；`ai_draft_tool.dart` 提供受限草稿工具；`ai_snapshot.dart` 复用图片格式/体积检查；`pages/balance_panel.dart` 在聊天中展示本地确认清单。
 - `lib/app/ai/ai_entry_parser.dart`：`buildCapturedEntryPrompt` / `requestCapturedEntryDraft`；
 - `lib/pages/capture_entry.dart`：识别流程；
 - 原生 `ShareReceiverActivity` + MainActivity 采集桥接；`consumeCaptureImage` / `consumeCaptureText` 拉取（仿快速记账 intent 模式，保持单实例）。
@@ -51,3 +51,5 @@ Veri Fin 本体不监听任何通知或屏幕：不注册 `NotificationListenerS
 - 自动化 Intent 冷启动（App 未运行）与运行中都能正确弹出确认页。
 - 识别失败或无余额时不写账。
 - 用 CI 包复验分享、选图和取消发送。
+
+普通付款草稿遵从统一支出账户，资产核对补记继续使用对应资产账户。外币付款保留原币并复用已有记账页确认汇率、结算及附件；待确认项使用本地生成的稳定流水 ID，重启时按已保存流水清理完成标记，重复打开不能重复入账。

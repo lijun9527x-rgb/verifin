@@ -88,6 +88,7 @@ mixin _ControllerState on ChangeNotifier {
   final List<LedgerBook> _ledgerBooks = <LedgerBook>[];
   final List<AssetMonthSnapshot> _assetSnapshots = [];
   String? _draftJson;
+  final Set<String> _aiStagedImageIds = {};
   String? get draftBook => _draftJson == null
       ? null
       : (jsonDecode(_draftJson!) as Map)['book'] as String?;
@@ -1224,6 +1225,11 @@ mixin _ControllerState on ChangeNotifier {
     try {
       return await _attachmentStore.collectOrphans(<String>{
         for (final attachment in _attachments) attachment.id,
+        ..._aiStagedImageIds,
+        if (_draftJson != null)
+          ...List<String>.from(
+            (jsonDecode(_draftJson!) as Map)['images'] as List? ?? [],
+          ),
       });
     } catch (error) {
       _logger?.error('附件孤儿回收失败', source: 'attachments', error: error);

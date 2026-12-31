@@ -9891,6 +9891,60 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'跪坐在脚后跟上，双手向前伸展，缓慢呼吸；根据舒适程度调整幅度，可提前结束。'**
   String get fitnessChildTip;
+
+  /// No description provided for @aiImageMessage.
+  ///
+  /// In zh, this message translates to:
+  /// **'已发送图片'**
+  String get aiImageMessage;
+
+  /// No description provided for @aiDraftOperations.
+  ///
+  /// In zh, this message translates to:
+  /// **'待确认操作'**
+  String get aiDraftOperations;
+
+  /// No description provided for @aiDraftObservation.
+  ///
+  /// In zh, this message translates to:
+  /// **'截图观察'**
+  String get aiDraftObservation;
+
+  /// No description provided for @aiDraftUnmatched.
+  ///
+  /// In zh, this message translates to:
+  /// **'待核实归属'**
+  String get aiDraftUnmatched;
+
+  /// No description provided for @aiDraftPaused.
+  ///
+  /// In zh, this message translates to:
+  /// **'核对已暂停'**
+  String get aiDraftPaused;
+
+  /// No description provided for @aiDraftPayment.
+  ///
+  /// In zh, this message translates to:
+  /// **'交易草稿'**
+  String get aiDraftPayment;
+
+  /// No description provided for @aiDraftResume.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续核对'**
+  String get aiDraftResume;
+
+  /// No description provided for @aiDraftRevoked.
+  ///
+  /// In zh, this message translates to:
+  /// **'上次确认已撤销，请重新核对后继续'**
+  String get aiDraftRevoked;
+
+  /// No description provided for @aiDraftEditChat.
+  ///
+  /// In zh, this message translates to:
+  /// **'可在聊天中修改这些操作'**
+  String get aiDraftEditChat;
 }
 
 class _AppLocalizationsDelegate

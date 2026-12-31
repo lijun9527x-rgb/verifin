@@ -10,6 +10,8 @@ import '../local_storage/local_storage.dart';
 import 'ai/ai_capabilities.dart';
 import 'ai/ai_ledger_snapshot.dart';
 import 'ai/ai_settings.dart';
+import 'ai/ai_review_models.dart';
+export 'ai/ai_review_models.dart';
 import 'app_lock.dart';
 import 'attachments/attachment_store.dart';
 import 'backup/backup_progress.dart';
@@ -43,6 +45,7 @@ part 'veri_fin_controller_ops.dart';
 part 'veri_fin_controller_assets.dart';
 part 'veri_fin_controller_reconcile.dart';
 part 'veri_fin_controller_draft.dart';
+part 'veri_fin_controller_ai_draft.dart';
 
 /// 导入校验用的已知备份数据键：`data` 里出现其一即认定为本应用备份（配合 `app`
 /// 标记）。用于拦截「格式合法却非本应用」的 JSON，避免其把数据静默覆盖为初始态。
@@ -215,6 +218,7 @@ class VeriFinController extends ChangeNotifier
       controller._materializeLegacyAttachment,
     );
     await controller._loadFromRepository();
+    await controller.clearSavedAiPayments();
     controller._syncAmountFormatContext();
     return controller;
   }

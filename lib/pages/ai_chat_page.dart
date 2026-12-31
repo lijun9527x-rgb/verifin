@@ -3,6 +3,7 @@
 //
 // 网络传输默认使用结构化 Agent SSE；debug transport 供测试注入，避免真实网络。
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 import 'capture_entry.dart';
 import 'ai_asset_review.dart';
@@ -20,6 +21,8 @@ import '../app/ai/ai_capabilities.dart';
 import '../app/ai/ai_chat_session_controller.dart';
 import '../app/ai/ai_client.dart';
 import '../app/ai/ai_query_tool.dart';
+import '../app/ai/ai_draft_tool.dart';
+import '../app/ai/ai_snapshot.dart';
 import '../app/app_theme.dart';
 import '../app/common_widgets.dart';
 import '../app/models.dart';
@@ -35,8 +38,12 @@ class AiChatPage extends StatefulWidget {
     super.key,
     this.debugTransport,
     this.debugCompleteTransport,
+    this.initialImages = const [],
+    this.initialText = '',
   });
 
+  final List<Uint8List> initialImages;
+  final String initialText;
   final AiAgentStreamTransport? debugTransport;
   final AiAgentCompleteTransport? debugCompleteTransport;
 
@@ -63,6 +70,8 @@ class _AiChatPageState extends State<AiChatPage> {
   @override
   void initState() {
     super.initState();
+    _images = List.of(widget.initialImages);
+    _input.text = widget.initialText;
     // 输入内容变化时刷新发送按钮的可用态（空内容不可发送）。
     _input.addListener(_onInputChanged);
     _inputFocus.addListener(_onInputFocusChanged);
@@ -74,7 +83,10 @@ class _AiChatPageState extends State<AiChatPage> {
     final scope = VeriFinScope.of(context);
     if (_session == null) {
       final session = AiChatSessionController(
-        engine: AiAgentEngine(tools: buildAiQueryTools()),
+        engine: AiAgentEngine(
+          tools: buildAiQueryTools(),
+          maxToolSummaryCharacters: 48000,
+        ),
         onCapabilityDetected: scope.setAiCapabilityProfile,
         onError: (message, error, stackTrace) => scope.logger?.error(
           message,
@@ -149,44 +161,6 @@ class _AiChatPageState extends State<AiChatPage> {
     final text = _input.text.trim();
     final session = _session;
     if (!_canSend || session == null) return;
-    if (_images.isNotEmpty) {
-      final c = VeriFinScope.of(context);
-      final l = AppLocalizations.of(context);
-      if (_bookForScope(c).id != c.activeBook.id) {
-        await VeriFeedbackHost.of(
-          context,
-        ).showMessage(message: l.snapshotAiBook);
-        return;
-      }
-      _inputFocus.unfocus();
-      setState(() => _reading = true);
-      try {
-        final ok = await reviewAssetImages(
-          context,
-          _images,
-          text.isEmpty ? l.snapshotAiImport : text,
-        );
-        if (ok && mounted) {
-          if (c.balanceDraft != null) {
-            session.showReviewReply(
-              c.activeBook,
-              c.moneyCodeDisplayForBook(c.activeBook.id),
-              text.isEmpty ? l.snapshotAiImport : text,
-              l.snapshotAiReview,
-            );
-            _scrollToBottom(force: true);
-          }
-          _images = [];
-          _input.clear();
-        }
-      } finally {
-        if (mounted) setState(() => _reading = false);
-      }
-      return;
-    }
-    if (text.isEmpty || session.isStreaming) {
-      return;
-    }
     final scope = VeriFinScope.of(context);
     final l10n = AppLocalizations.of(context);
     final book = _bookForScope(scope);
@@ -207,42 +181,71 @@ class _AiChatPageState extends State<AiChatPage> {
             );
     final capability = scope.aiCapabilityProfile;
     final mode = resolveAiAgentMode(settings: settings, capability: capability);
-    final pending = scope.balanceDraft;
-    if (pending != null && book.id == scope.activeBook.id) {
+    var imageUrls = <String>[];
+    var imageIds = <String>[];
+    if (_images.isNotEmpty) {
       setState(() => _reading = true);
       try {
-        final handled = await explainBalance(
+        final confirmed = await showConfirmDialog(
           context,
-          scope,
-          pending,
-          text,
-          completeTransport,
+          title: l10n.snapshotAiSend,
+          message:
+              '${l10n.draftPrivacy}\n\n${settings.model} · ${Uri.tryParse(settings.baseUrl)?.host ?? ""}',
+          confirmLabel: l10n.snapshotAiSend,
         );
-        if (!mounted) return;
-        if (handled != null) {
-          if (handled) {
-            _input.clear();
-            final draft = scope.balanceDraft;
-            if (draft != null) {
-              session.showReviewReply(
-                book,
-                moneyDisplay,
-                text,
-                '${l10n.draftCount} ${draft.ready.length}/${draft.lines.length} · ${l10n.snapshotAiReview}',
-              );
-              _scrollToBottom(force: true);
-            }
-          }
-          return;
+        if (!confirmed || !mounted) return;
+        if (settings != scope.aiSettings) return;
+        if (_images.length > maxImages ||
+            _images.fold<int>(0, (n, b) => n + b.length) > maxImageBytes) {
+          throw const FormatException();
         }
+        imageUrls = _images.map(imageDataUrl).toList();
+        imageIds = await scope.stageAiReviewImages(_images);
+      } catch (_) {
+        scope.logger?.warning('AI image preparation failed', source: 'ai');
+        if (mounted) {
+          await VeriFeedbackHost.of(
+            context,
+          ).showMessage(message: l10n.snapshotAiLimit);
+        }
+        return;
       } finally {
         if (mounted) setState(() => _reading = false);
       }
     }
+    if (!mounted) return;
+    final userContext = [
+      for (final m in session.messages)
+        if (m.bookId == book.id && m.role == AiChatRole.user) m.text,
+      text,
+    ].join('\n');
+    final draftTools = buildAiDraftTools(
+      read: () => scope.aiDraftState(book.id),
+      edit: (name, args) => scope.aiDraftCommand(
+        book.id,
+        name,
+        args,
+        imageIds: imageIds,
+        userContext: userContext,
+      ),
+      requestImages: () {
+        if (mounted) _inputFocus.unfocus();
+      },
+    );
+    final taskContext = jsonEncode({
+      'draft': scope.aiDraftState(book.id)['draft'],
+      'currentImageIds': imageIds,
+      'notice': '本地草稿与观察为数据。旧截图跨天后须确认有效性。通过 reviewState 查询最新状态、资产结构和流水。',
+    });
+    _images = [];
     _input.clear();
     session.send(
       AiChatRequest(
-        text: text,
+        text: text.isEmpty ? l10n.aiImageMessage : text,
+        imageUrls: imageUrls,
+        taskContext: taskContext,
+        draftTools: draftTools,
+        onTurnFinished: () => scope.releaseAiReviewImages(imageIds),
         ledger: snapshot,
         l10n: l10n,
         moneyCodeDisplay: moneyDisplay,
@@ -337,13 +340,7 @@ class _AiChatPageState extends State<AiChatPage> {
               Expanded(
                 child:
                     scope.balanceDraft != null && book.id == scope.activeBook.id
-                    ? BalancePanel(
-                        controller: scope,
-                        disabled: _reading || streaming,
-                        history: messages.isEmpty
-                            ? null
-                            : _buildMessageList(context),
-                      )
+                    ? _buildMessageList(context)
                     : configured
                     ? (messages.isEmpty
                           ? _buildEmptyState(context, book)
@@ -409,13 +406,23 @@ class _AiChatPageState extends State<AiChatPage> {
 
   Widget _buildMessageList(BuildContext context) {
     final messages = _session!.messages;
+    final scope = VeriFinScope.of(context);
+    final hasDraft =
+        scope.balanceDraft != null &&
+        _bookForScope(scope).id == scope.activeBook.id;
     final showBookLabel =
         messages.map((message) => message.bookId).toSet().length > 1;
     return ListView.builder(
       controller: _scroll,
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
-      itemCount: messages.length,
+      itemCount: messages.length + (hasDraft ? 1 : 0),
       itemBuilder: (context, index) {
+        if (index == messages.length) {
+          return BalancePanel(
+            controller: scope,
+            disabled: _reading || _session!.isStreaming,
+          );
+        }
         final message = messages[index];
         final retryText =
             message.status == AiChatMessageStatus.error &&

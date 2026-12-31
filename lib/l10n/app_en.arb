@@ -2251,5 +2251,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "aiImageMessage": "Images sent",
+  "aiDraftOperations": "Proposed changes",
+  "aiDraftObservation": "Image observations",
+  "aiDraftUnmatched": "Ownership needs clarification",
+  "aiDraftPaused": "Review paused",
+  "aiDraftPayment": "Transaction draft",
+  "aiDraftResume": "Resume review",
+  "aiDraftRevoked": "Last confirmation reverted. Recheck before resuming.",
+  "aiDraftEditChat": "Edit these changes in the conversation"
 }

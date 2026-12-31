@@ -60,6 +60,8 @@ class AiLedgerSnapshot {
     required Iterable<ExchangeRate> exchangeRates,
     required Map<String, double> balanceByAccountId,
     this.monthlyAssetTotals = const {},
+    Iterable<AssetMonthSnapshot> assetSnapshots = const [],
+    Iterable<LedgerEntry>? reconciliationEntries,
     this.budget,
   }) : entries = List<LedgerEntry>.unmodifiable(
          entries.toList(growable: false)..sort((a, b) {
@@ -67,6 +69,10 @@ class AiLedgerSnapshot {
            return byDate != 0 ? byDate : b.id.compareTo(a.id);
          }),
        ),
+       reconciliationEntries = List<LedgerEntry>.unmodifiable(
+         reconciliationEntries ?? entries,
+       ),
+       assetSnapshots = List<AssetMonthSnapshot>.unmodifiable(assetSnapshots),
        accounts = List<Account>.unmodifiable(accounts),
        categories = List<Category>.unmodifiable(categories),
        tags = List<Tag>.unmodifiable(tags),
@@ -98,6 +104,8 @@ class AiLedgerSnapshot {
   final Map<String, double> balanceByAccountId;
   final AiBudgetSnapshot? budget;
   final Map<String, double?> monthlyAssetTotals;
+  final List<AssetMonthSnapshot> assetSnapshots;
+  final List<LedgerEntry> reconciliationEntries;
   final Map<String, Account> _accountsById;
   final Map<String, Category> _categoriesById;
   final Map<String, Tag> _tagsById;
@@ -152,7 +160,10 @@ class AiLedgerSnapshot {
   }
 
   void _assertBookScope() {
-    for (final entry in entries) {
+    if (assetSnapshots.any((s) => s.bookId != bookId)) {
+      throw StateError('Snapshot outside selected book');
+    }
+    for (final entry in [...entries, ...reconciliationEntries]) {
       if (entry.bookId != bookId) {
         throw StateError('Entry ${entry.id} is outside AI snapshot book');
       }

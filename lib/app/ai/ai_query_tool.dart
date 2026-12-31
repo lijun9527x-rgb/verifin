@@ -9,6 +9,8 @@
 // 说明：展示文案（[AiResultDisplay] 的 `title`、统计项 label、表头）与回喂模型的 summary
 // 都经 [AiToolContext.l10n] 按当前语言解析。工具自身没有 [BuildContext]，语言由上层传入。
 // 工具/参数说明（`description`、schema）是给模型看的，不随界面语言变化，仍为中文。
+import 'ai_agent_tool.dart';
+import 'ai_asset_history_tool.dart';
 import '../models.dart';
 import '../budget_status.dart';
 import '../credit_card.dart';
@@ -85,9 +87,16 @@ class AiToolContext {
 /// [summary] 是回喂给模型继续推理的**结构化文本**（应紧凑、含关键数字）；
 /// [display] 是给聊天页渲染的规格，可为 null（纯文本类结果）。
 class AiToolResult {
-  const AiToolResult({required this.summary, this.display});
+  const AiToolResult({
+    required this.summary,
+    this.display,
+    this.succeeded = true,
+    this.countsAsLedgerQuery = true,
+  });
 
   final String summary;
+  final bool succeeded;
+  final bool countsAsLedgerQuery;
   final AiResultDisplay? display;
 }
 
@@ -192,19 +201,23 @@ class AiTableDisplay extends AiResultDisplay {
 }
 
 /// 工具契约。实现类应无状态、纯函数式。
-abstract class AiQueryTool {
+abstract class AiQueryTool extends AiAgentTool {
   const AiQueryTool();
 
   /// 工具名（模型用它指定调用，全局唯一，小驼峰）。
+  @override
   String get name;
 
   /// 给模型看的说明：这个工具查什么、何时用。
+  @override
   String get description;
 
   /// 参数定义的单一真源，同时生成原生 JSON Schema 与兼容协议提示词。
+  @override
   AiToolSchema get schema;
 
   /// OpenAI-compatible `tools` 中的一项函数定义。
+  @override
   Map<String, Object?> toNativeDefinition() => <String, Object?>{
     'type': 'function',
     'function': <String, Object?>{
@@ -216,6 +229,7 @@ abstract class AiQueryTool {
 
   /// 执行工具。[args] 为模型给的参数（已 JSON 解码）。实现须对缺省 / 非法参数**优雅降级**，
   /// 不抛异常。
+  @override
   AiToolResult run(AiToolContext ctx, Map<String, Object?> args);
 }
 
@@ -229,6 +243,7 @@ List<AiQueryTool> buildAiQueryTools() => <AiQueryTool>[
   const TrendTool(),
   const CompareTool(),
   const AccountsOverviewTool(),
+  const AiAssetHistoryTool(),
   const NetWorthTool(),
   const CreditCardBillTool(),
   const BudgetStatusTool(),

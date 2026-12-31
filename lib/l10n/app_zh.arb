@@ -3558,5 +3558,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "aiImageMessage": "已发送图片",
+  "aiDraftOperations": "待确认操作",
+  "aiDraftObservation": "截图观察",
+  "aiDraftUnmatched": "待核实归属",
+  "aiDraftPaused": "核对已暂停",
+  "aiDraftPayment": "交易草稿",
+  "aiDraftResume": "继续核对",
+  "aiDraftRevoked": "上次确认已撤销，请重新核对后继续",
+  "aiDraftEditChat": "可在聊天中修改这些操作"
 }

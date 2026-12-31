@@ -24,6 +24,18 @@ AiToolStepPresentation presentAiAgentStep(
     );
   }
   final title = switch (step.toolName) {
+    'reviewTrial' => l10n.aiDraftOperations,
+    'reviewBatch' => l10n.aiDraftOperations,
+    'reviewState' => l10n.aiDraftObservation,
+    'requestImages' => l10n.aiImageMessage,
+    'reviewTask' ||
+    'observeAsset' ||
+    'matchAsset' ||
+    'newReviewAsset' ||
+    'newReviewPlatform' ||
+    'reviewOperation' ||
+    'refreshReview' => l10n.aiDraftOperations,
+    'transactionDraft' => l10n.aiDraftPayment,
     'summary' => l10n.aiToolSummary,
     'categoryRanking' => l10n.aiToolCategoryRanking,
     'tagRanking' => l10n.aiToolTagRanking,
@@ -31,6 +43,7 @@ AiToolStepPresentation presentAiAgentStep(
     'largestTransactions' => l10n.aiToolLargestTransactions,
     'trend' => l10n.aiToolTrend,
     'compare' => l10n.aiToolCompare,
+    'assetHistory' => l10n.aiToolQueryTransactions,
     'accountsOverview' => l10n.aiToolAccountsOverview,
     'netWorth' => l10n.aiToolNetWorth,
     'creditCardBill' => l10n.aiToolCreditCardBill,

@@ -44,3 +44,5 @@ Controller 经 repository 写库。`VeriFinController.create()` 是生产初始�
 ## AI 资产核对
 
 SQLite v23 增加 reconciliation_draft 单行任务及 entries.investment_mark。控制器通过 writeDraft 比较旧版本，在同一事务更新草稿、流水、账户、分类和月快照。恢复备份、初始化与删除相应账本时清除任务。
+
+统一多模态 Agent 通过 `AiAgentTool` 接入 `AiQueryTool` 与独立 `AiDraftTool`。`veri_fin_controller_ai_draft.dart` 负责受限草稿命令和试算，`veri_fin_controller_draft.dart` 保留最终确认事务。图片复用私有 `AttachmentStore`，草稿持有引用，普通问答图片在请求结束后释放；详见 [工具契约](ai-tools.md)。

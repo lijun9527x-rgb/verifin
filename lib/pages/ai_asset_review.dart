@@ -1,14 +1,13 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import '../app/ai/ai_snapshot.dart';
-import '../app/ai/ai_entry_parser.dart';
 import '../app/common_widgets.dart';
 import '../app/currency_math.dart';
 import '../app/feedback.dart';
 import '../app/veri_fin_controller.dart';
 import '../app/veri_fin_scope.dart';
 import '../l10n/app_localizations.dart';
+import 'ai_chat_page.dart';
 import 'capture_entry.dart';
 import 'sheets.dart';
 
@@ -17,70 +16,12 @@ Future<bool> reviewAssetImages(
   List<Uint8List> images,
   String text,
 ) async {
-  final c = VeriFinScope.of(context);
-  final r = AssetReview(c);
-  final l = AppLocalizations.of(context);
-  final settings = c.aiSettings;
-  final prior = c.balanceDraft;
-  if (c.draftBook != null && prior == null ||
-      r.book.baseCurrencyCode != 'CNY') {
-    await VeriFeedbackHost.of(context).showMessage(
-      message: prior == null && c.draftBook != null
-          ? l.snapshotAiBook
-          : l.draftCurrency,
-    );
-    return false;
-  }
-  final send = await showConfirmDialog(
-    context,
-    title: l.snapshotAiSend,
-    message:
-        '${l.draftPrivacy}\n\n${settings.model} · ${Uri.tryParse(settings.baseUrl)?.host ?? ""}',
-    confirmLabel: l.snapshotAiSend,
+  await Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      builder: (_) => AiChatPage(initialImages: images, initialText: text),
+    ),
   );
-  if (!send || !context.mounted || !r.current(c) || settings != c.aiSettings) {
-    return false;
-  }
-  var payment = false;
-  final rows = await runCaptureParse(
-    context,
-    () async {
-      final reply = await readAiImages(
-        settings,
-        images,
-        assetImagePrompt(r),
-        text,
-      );
-      payment =
-          images.length == 1 &&
-          extractJsonObject(reply)?['transaction'] == true;
-      return parseAssetChanges(reply, r, keepConflicts: true);
-    },
-    progress: l.snapshotAiReading,
-    fallbackError: l.snapshotAiError,
-  );
-  if (rows == null || !context.mounted) return false;
-  if (!r.current(c) || settings != c.aiSettings) return false;
-  if (payment) {
-    if (prior != null) {
-      await VeriFeedbackHost.of(context).showMessage(message: l.draftPayment);
-      return false;
-    }
-    return confirmPaymentImage(context, images);
-  }
-  if (rows.isEmpty) {
-    await VeriFeedbackHost.of(context).showMessage(message: l.snapshotAiEmpty);
-    return false;
-  }
-  if (rows.any((x) => x.currency != 'CNY')) {
-    await VeriFeedbackHost.of(context).showMessage(message: l.draftCurrency);
-    return false;
-  }
-  final ok = await c.addObservations(r, prior, rows);
-  if (!ok && context.mounted) {
-    await VeriFeedbackHost.of(context).showMessage(message: l.snapshotAiError);
-  }
-  return ok;
+  return context.mounted;
 }
 
 class AssetReviewPage extends StatefulWidget {

@@ -270,3 +270,9 @@ Veri Fin 已有的**可复用 widget / 弹窗 helper / 对话框 / 纯函数**�
 ## AI 资产核对
 
 聊天页 BalancePanel 使用 VeriCard 显示每项差额，金额编辑复用 showNumberPadSheet，确认按钮只提交可保存项目。
+
+## AI 对话草稿
+
+`BalancePanel`（`pages/balance_panel.dart`）作为同一聊天列表内的确认卡，展示原始观察、归属、目标金额、组合操作、日期、分类和部分确认按钮；不再用固定高度的内嵌聊天列表。`AiDraftTool`（`app/ai/ai_draft_tool.dart`）共用原生/兼容 schema，`AiBalanceOperation` / `AiAssetObservation`（`app/ai/ai_review_models.dart`）保存稳定 ID 和来源证据。选图继续复用 `pickAiImages`，图片留在输入区，用户发送时确认外传。
+
+`EntryDetailPage.initialEntryId` 只接收本地生成的待确认付款流水 ID，供普通外币记账复用现有保存、结算和附件逻辑；模型不能指定流水 ID。

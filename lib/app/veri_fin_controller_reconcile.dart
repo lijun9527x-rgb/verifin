@@ -11,13 +11,15 @@ class AssetReview {
       ],
       balances = {for (final a in c.accounts) a.id: c.accountBalance(a)},
       groups = {for (final g in c.accountGroups) g.id: g.name},
-      previous = c.assetSnapshotFor(DateTime.now());
+      previous = c.assetSnapshotFor(DateTime.now()),
+      entryStamp = c._stamp(c._entries, c.accounts.map((a) => a.id).toSet());
   final LedgerBook book;
   final DateTime month;
   final List<Account> accounts;
   final Map<String, double> balances;
   final Map<String, String> groups;
   final AssetMonthSnapshot? previous;
+  final String entryStamp;
   String label(Account a) => [
     if (groups.containsKey(a.groupId)) groups[a.groupId]!,
     a.name,
@@ -25,7 +27,8 @@ class AssetReview {
   ].join(' · ');
   bool current(VeriFinController c) {
     final now = AssetReview(c);
-    return book.id == now.book.id &&
+    return entryStamp == now.entryStamp &&
+        book.id == now.book.id &&
         book.baseCurrencyCode == now.book.baseCurrencyCode &&
         month.year == now.month.year &&
         month.month == now.month.month &&

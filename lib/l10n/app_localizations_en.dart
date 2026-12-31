@@ -5671,4 +5671,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get fitnessChildTip =>
       'Sit back toward your heels and reach your arms forward while breathing slowly. Adjust for comfort and finish early if needed.';
+
+  @override
+  String get aiImageMessage => 'Images sent';
+
+  @override
+  String get aiDraftOperations => 'Proposed changes';
+
+  @override
+  String get aiDraftObservation => 'Image observations';
+
+  @override
+  String get aiDraftUnmatched => 'Ownership needs clarification';
+
+  @override
+  String get aiDraftPaused => 'Review paused';
+
+  @override
+  String get aiDraftPayment => 'Transaction draft';
+
+  @override
+  String get aiDraftResume => 'Resume review';
+
+  @override
+  String get aiDraftRevoked =>
+      'Last confirmation reverted. Recheck before resuming.';
+
+  @override
+  String get aiDraftEditChat => 'Edit these changes in the conversation';
 }

@@ -12,7 +12,6 @@ import 'package:image_picker/image_picker.dart';
 import '../app/ai/ai_snapshot.dart';
 import '../app/image_picker_cleanup_io.dart';
 import '../app/common_widgets.dart';
-import 'ai_asset_review.dart';
 import 'ai_chat_page.dart';
 import '../app/veri_fin_controller.dart';
 import '../app/veri_fin_scope.dart';
@@ -152,42 +151,14 @@ Future<void> startScreenshotEntry(
 }) async {
   if (!await ensureAiConfigured(context) || !context.mounted) return;
   final c = VeriFinScope.of(context);
-  final l = AppLocalizations.of(context);
   final book = c.activeBook.id;
   final images = sharedImageBytes == null
       ? await pickAiImages(context, multiple: false)
       : [sharedImageBytes];
   if (images.isEmpty || !context.mounted || book != c.activeBook.id) return;
-  if (sharedImageBytes != null) {
-    final asset = await showDialog<bool>(
-      context: context,
-      builder: (d) => SimpleDialog(
-        title: Text(l.screenshotEntryButton),
-        children: [
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(d, true),
-            child: Text(l.snapshotAiImport),
-          ),
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(d, false),
-            child: Text(l.screenshotEntryButton),
-          ),
-        ],
-      ),
-    );
-    if (asset == null || !context.mounted) return;
-    if (asset) {
-      if (await reviewAssetImages(context, images, l.snapshotAiImport) &&
-          context.mounted &&
-          c.balanceDraft != null) {
-        await Navigator.of(
-          context,
-        ).push(MaterialPageRoute<void>(builder: (_) => const AiChatPage()));
-      }
-      return;
-    }
-  }
-  await confirmPaymentImage(context, images);
+  await Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(builder: (_) => AiChatPage(initialImages: images)),
+  );
 }
 
 Future<bool> confirmPaymentImage(
