@@ -80,6 +80,7 @@ class LedgerEntry {
     this.fee = 0,
     this.reimbursable = false,
     this.excludedFromBudget = false,
+    this.investmentMark = false,
     double? refundedBaseAmount,
     double? refundedAmount,
     this.refundOf,
@@ -132,6 +133,7 @@ class LedgerEntry {
   /// 但不该占用本月消费额度的支出。**收支统计、账户余额与报表不受影响**，
   /// 它们算的是「实际发生」，与预算口径是两件事。
   final bool excludedFromBudget;
+  final bool investmentMark;
 
   /// 已被退款 / 报销回款冲抵的金额（仅支出有意义）——**派生缓存**，
   /// 恒等于「挂在本支出上的·已到账·退款条目金额之和」，由 controller 的
@@ -221,6 +223,7 @@ class LedgerEntry {
       fee: fee ?? this.fee,
       reimbursable: reimbursable ?? this.reimbursable,
       excludedFromBudget: excludedFromBudget ?? this.excludedFromBudget,
+      investmentMark: investmentMark,
       refundedBaseAmount:
           refundedBaseAmount ?? refundedAmount ?? this.refundedBaseAmount,
       refundOf: clearRefundOf ? null : refundOf ?? this.refundOf,
@@ -248,6 +251,7 @@ class LedgerEntry {
       if (fee != 0) 'fee': fee,
       if (reimbursable) 'reimbursable': true,
       if (excludedFromBudget) 'excludedFromBudget': true,
+      if (investmentMark) 'investmentMark': true,
       if (refundedBaseAmount != 0) 'refundedBaseAmount': refundedBaseAmount,
       if (refundOf != null) 'refundOf': refundOf,
       if (settledAt != null) 'settledAt': settledAt!.toIso8601String(),
@@ -285,6 +289,7 @@ class LedgerEntry {
       fee: (json['fee'] as num?)?.toDouble() ?? 0,
       reimbursable: json['reimbursable'] as bool? ?? false,
       excludedFromBudget: json['excludedFromBudget'] as bool? ?? false,
+      investmentMark: json['investmentMark'] as bool? ?? false,
       refundedBaseAmount:
           (json['refundedBaseAmount'] as num?)?.toDouble() ??
           (json['refundedAmount'] as num?)?.toDouble() ??

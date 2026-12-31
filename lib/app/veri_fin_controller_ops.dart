@@ -17,7 +17,7 @@ mixin _ControllerOps on ChangeNotifier, _ControllerState {
     final accounts = List<Account>.unmodifiable(
       _accounts.where((item) => item.bookId == id),
     );
-    final entries = entriesForBook(id);
+    final entries = _entries.where((e) => e.bookId == id).toList();
     final rates = List<ExchangeRate>.unmodifiable(
       _exchangeRates.where((item) => item.bookId == id),
     );
@@ -44,13 +44,17 @@ mixin _ControllerOps on ChangeNotifier, _ControllerState {
 
   List<LedgerEntry> get entries =>
       _entriesView ??= List<LedgerEntry>.unmodifiable(
-        _entries.where((entry) => entry.bookId == _activeBookId),
+        _entries.where(
+          (entry) => !entry.investmentMark && entry.bookId == _activeBookId,
+        ),
       );
 
   /// Read-only entries for cross-book widget previews.
   List<LedgerEntry> entriesForBook(String bookId) =>
       List<LedgerEntry>.unmodifiable(
-        _entries.where((entry) => entry.bookId == bookId),
+        _entries.where(
+          (entry) => !entry.investmentMark && entry.bookId == bookId,
+        ),
       );
 
   List<LedgerBook> get ledgerBooks => List<LedgerBook>.unmodifiable(
@@ -3362,6 +3366,7 @@ mixin _ControllerOps on ChangeNotifier, _ControllerState {
     final saved = await _runTrackedWrite(
       () => _repository.replaceAllLedgerData(
         LedgerDataSnapshot(
+          clearDraft: draftBook == bookId,
           assetSnapshots: _assetSnapshots
               .where((snapshot) => snapshot.bookId != bookId)
               .toList(),
@@ -3384,6 +3389,7 @@ mixin _ControllerOps on ChangeNotifier, _ControllerState {
       return false;
     }
 
+    if (draftBook == bookId) _draftJson = null;
     _assetSnapshots.removeWhere((snapshot) => snapshot.bookId == bookId);
     _ledgerBooks
       ..clear()
@@ -4680,6 +4686,7 @@ mixin _ControllerOps on ChangeNotifier, _ControllerState {
     final saved = await _runTrackedWrite(
       () => _repository.replaceAllLedgerData(
         LedgerDataSnapshot(
+          clearDraft: true,
           books: nextBooks,
           accounts: nextAccounts,
           accountGroups: nextGroups,
@@ -4699,6 +4706,7 @@ mixin _ControllerOps on ChangeNotifier, _ControllerState {
       return false;
     }
 
+    _draftJson = null;
     _assetSnapshots.clear();
     _entries.clear();
     _accounts
@@ -5334,11 +5342,14 @@ mixin _ControllerOps on ChangeNotifier, _ControllerState {
       _syncRefundData();
       _healTagData();
       final saved = await _runTrackedWrite(
-        () => _repository.replaceAllLedgerData(_ledgerDataSnapshot()),
+        () => _repository.replaceAllLedgerData(
+          _ledgerDataSnapshot(clearDraft: true),
+        ),
       );
       if (!saved) {
         throw StateError('备份保存失败');
       }
+      _draftJson = null;
     } catch (error) {
       _ledgerBooks
         ..clear()

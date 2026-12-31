@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'capture_entry.dart';
 import 'ai_asset_review.dart';
+import 'balance_panel.dart';
 import '../app/feedback.dart';
 
 import 'package:anchored_menu/anchored_menu.dart';
@@ -148,14 +149,6 @@ class _AiChatPageState extends State<AiChatPage> {
     final text = _input.text.trim();
     final session = _session;
     if (!_canSend || session == null) return;
-    if (_images.isEmpty &&
-        RegExp(
-          r'^(请|帮我|请帮我)?(更新|核对|同步)(一下)?(我)?(目前|当前|本月|这个月|最新)?的?(资产|余额|快照)[。！! ]*$|^(update|sync) (my )?(assets|balances)$',
-          caseSensitive: false,
-        ).hasMatch(text)) {
-      await _pick();
-      if (!mounted || _images.isEmpty) return;
-    }
     if (_images.isNotEmpty) {
       final c = VeriFinScope.of(context);
       final l = AppLocalizations.of(context);
@@ -174,6 +167,15 @@ class _AiChatPageState extends State<AiChatPage> {
           text.isEmpty ? l.snapshotAiImport : text,
         );
         if (ok && mounted) {
+          if (c.balanceDraft != null) {
+            session.showReviewReply(
+              c.activeBook,
+              c.moneyCodeDisplayForBook(c.activeBook.id),
+              text.isEmpty ? l.snapshotAiImport : text,
+              l.snapshotAiReview,
+            );
+            _scrollToBottom(force: true);
+          }
           _images = [];
           _input.clear();
         }
@@ -205,6 +207,38 @@ class _AiChatPageState extends State<AiChatPage> {
             );
     final capability = scope.aiCapabilityProfile;
     final mode = resolveAiAgentMode(settings: settings, capability: capability);
+    final pending = scope.balanceDraft;
+    if (pending != null && book.id == scope.activeBook.id) {
+      setState(() => _reading = true);
+      try {
+        final handled = await explainBalance(
+          context,
+          scope,
+          pending,
+          text,
+          completeTransport,
+        );
+        if (!mounted) return;
+        if (handled != null) {
+          if (handled) {
+            _input.clear();
+            final draft = scope.balanceDraft;
+            if (draft != null) {
+              session.showReviewReply(
+                book,
+                moneyDisplay,
+                text,
+                '${l10n.draftCount} ${draft.ready.length}/${draft.lines.length} · ${l10n.snapshotAiReview}',
+              );
+              _scrollToBottom(force: true);
+            }
+          }
+          return;
+        }
+      } finally {
+        if (mounted) setState(() => _reading = false);
+      }
+    }
     _input.clear();
     session.send(
       AiChatRequest(
@@ -301,7 +335,16 @@ class _AiChatPageState extends State<AiChatPage> {
                 ),
               ),
               Expanded(
-                child: configured
+                child:
+                    scope.balanceDraft != null && book.id == scope.activeBook.id
+                    ? BalancePanel(
+                        controller: scope,
+                        disabled: _reading || streaming,
+                        history: messages.isEmpty
+                            ? null
+                            : _buildMessageList(context),
+                      )
+                    : configured
                     ? (messages.isEmpty
                           ? _buildEmptyState(context, book)
                           : _buildMessageList(context))

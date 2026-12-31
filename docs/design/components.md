@@ -266,3 +266,7 @@ Veri Fin 已有的**可复用 widget / 弹窗 helper / 对话框 / 纯函数**�
 | `AssetMonthlyPage` / `AssetSnapshotEditorPage` | 页面 | `pages/asset_monthly_page.dart` | 窄屏两个月、宽屏三个月资产对照，按类别/银行卡/账户聚合、原币切换、核对与保存快照；月份和金额选择复用现有 helper |
 | `assetComparisonRows` / `validAssetSnapshot` | 纯函数 | `app/asset_snapshot_math.dart` | 按各月冻结信息聚合对照行，以及保存/备份恢复共用的金额与汇率校验 |
 | `AssetSnapshotOperations` | Controller API | `app/veri_fin_controller_assets.dart` | 读取、建立草稿及串行保存月度资产快照；页面不访问 SQLite |
+
+## AI 资产核对
+
+聊天页 BalancePanel 使用 VeriCard 显示每项差额，金额编辑复用 showNumberPadSheet，确认按钮只提交可保存项目。

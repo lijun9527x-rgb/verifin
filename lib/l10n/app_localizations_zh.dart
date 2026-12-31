@@ -4991,6 +4991,61 @@ class AppLocalizationsZh extends AppLocalizations {
   String get assetViewAccount => '账户明细';
 
   @override
+  String get draftPayment => '看起来是付款凭证。请先核实是否已包含在本次差额里，避免重复记账。';
+
+  @override
+  String get draftReason => '差额怎么记？可回复“微信算支出”或“基金亏了”，也可点选。';
+
+  @override
+  String get draftMisc => '其他';
+
+  @override
+  String get draftMark => '投资损益';
+
+  @override
+  String get draftNote => '资产核对补记';
+
+  @override
+  String get draftSame => '账面一致';
+
+  @override
+  String get draftPending => '待说明';
+
+  @override
+  String get draftOpen => '首次纳入已有资产';
+
+  @override
+  String get draftConflict => '金额冲突，点金额核实';
+
+  @override
+  String get draftStale => '日期或账面已变，请重新发送这项截图';
+
+  @override
+  String get draftCancel => '放弃未保存的核对？';
+
+  @override
+  String get draftCurrency => '仅核对人民币。请单独发送人民币资产截图。';
+
+  @override
+  String get draftCount => '可保存 / 待核对总数';
+
+  @override
+  String get draftExclude => '排除';
+
+  @override
+  String get draftSaved => '已保存所选项目，剩余项目可继续核对。';
+
+  @override
+  String get draftRetry => '未确定对应项目，请说明资产名称和原因，或直接点选。';
+
+  @override
+  String get draftPartial => '未核对项沿用原值或账面推算值。';
+
+  @override
+  String get draftPrivacy =>
+      '原图、资产名称、平台和币种将发送给当前 AI 服务。回复核对问题时还会发送待核对金额。请先遮挡敏感信息，免费服务可能用于训练或人工审核。';
+
+  @override
   String get snapshotAiImport => '更新资产';
 
   @override

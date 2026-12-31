@@ -79,6 +79,7 @@ extension AssetReconciliation on VeriFinController {
     AssetMonthSnapshot? snapshot;
     if (updates == null) {
       final undo = old?.undoState;
+      if (undo?['batch'] != null) return _undoDraftBatch(r, undo!);
       if (old == null ||
           undo == null ||
           old.reconciliations.isEmpty ||

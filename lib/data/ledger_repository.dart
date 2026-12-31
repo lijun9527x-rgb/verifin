@@ -10,7 +10,9 @@ import 'app_database.dart';
 /// 账目类全量数据快照。用于「导入/恢复/重置/删账本」这类需要一次性原子替换
 /// 多张表的场景——见 [LedgerRepository.replaceAllLedgerData]。
 class LedgerDataSnapshot {
+  final bool clearDraft;
   const LedgerDataSnapshot({
+    this.clearDraft = false,
     required this.books,
     required this.accounts,
     required this.accountGroups,
@@ -198,6 +200,53 @@ class SqliteLedgerRepository implements LedgerRepository {
       _seedSnapshot('accounts', rows);
     });
   }
+
+  Future<String?> loadDraft() async {
+    final rows = await _db.query('reconciliation_draft');
+    return rows.firstOrNull?['payload'] as String?;
+  }
+
+  Future<void> writeDraft(
+    String? expected,
+    String? next, {
+    LedgerDataSnapshot? batch,
+  }) => _enqueueWrite(() async {
+    final entries = batch?.entries.map(_entryToRow).toList();
+    final categories = batch == null
+        ? null
+        : _indexed(batch.categories, _categoryToRow).toList();
+    final accounts = batch == null
+        ? null
+        : _indexed(batch.accounts, _accountToRow).toList();
+    await _db.transaction((txn) async {
+      final old = (await txn.query(
+        'reconciliation_draft',
+      )).firstOrNull?['payload'];
+      if (old != expected) throw StateError('Stale reconciliation');
+      await txn.delete('reconciliation_draft');
+      if (next != null) {
+        await txn.insert('reconciliation_draft', {'id': 1, 'payload': next});
+      }
+      if (batch == null) return;
+      await _applyRowDiffInTxn(
+        txn,
+        'entries',
+        _diffRows(_rowSnapshots['entries'], _byId(entries!)),
+      );
+      await _replaceInTxn(txn, 'categories', categories!);
+      await _replaceInTxn(txn, 'accounts', accounts!);
+      await _replaceInTxn(
+        txn,
+        'asset_month_snapshots',
+        batch.assetSnapshots.map(_assetSnapshotToRow),
+      );
+    });
+    if (batch != null) {
+      _seedSnapshot('entries', entries!);
+      _seedSnapshot('categories', categories!);
+      _seedSnapshot('accounts', accounts!);
+    }
+  });
 
   Database get _db => _database.db;
 
@@ -630,6 +679,7 @@ class SqliteLedgerRepository implements LedgerRepository {
     return _enqueueWrite(() async {
       // 全部表在同一事务内清空重建：任一步失败即整体回滚，绝不留半新半旧状态。
       await _db.transaction((txn) async {
+        if (snapshot.clearDraft) await txn.delete('reconciliation_draft');
         await _replaceInTxn(
           txn,
           'ledger_books',
@@ -973,6 +1023,7 @@ class SqliteLedgerRepository implements LedgerRepository {
     'tag_ids': e.tagIds.isEmpty ? null : jsonEncode(e.tagIds),
     'fee': e.fee,
     'reimbursable': e.reimbursable ? 1 : 0,
+    'investment_mark': e.investmentMark ? 1 : 0,
     'excluded_from_budget': e.excludedFromBudget ? 1 : 0,
     'refunded_amount': e.refundedBaseAmount,
     'refund_of': e.refundOf,
@@ -999,6 +1050,7 @@ class SqliteLedgerRepository implements LedgerRepository {
     tagIds: _decodeTagIds(row['tag_ids']),
     fee: (row['fee'] as num?)?.toDouble() ?? 0,
     reimbursable: ((row['reimbursable'] as int?) ?? 0) != 0,
+    investmentMark: row['investment_mark'] == 1,
     excludedFromBudget: ((row['excluded_from_budget'] as int?) ?? 0) != 0,
     refundedBaseAmount: (row['refunded_amount'] as num?)?.toDouble() ?? 0,
     refundOf: row['refund_of'] as String?,

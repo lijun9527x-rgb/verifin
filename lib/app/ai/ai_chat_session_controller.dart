@@ -33,6 +33,7 @@ class AiChatMessage {
     Iterable<AiResultDisplay> displays = const <AiResultDisplay>[],
     Iterable<AiAgentStep> steps = const <AiAgentStep>[],
     this.sourceUserInput = '',
+    this.localOnly = false,
     this.successfulToolCalls = 0,
     this.provenance,
     this.errorText,
@@ -49,6 +50,7 @@ class AiChatMessage {
   final List<AiResultDisplay> displays;
   final List<AiAgentStep> steps;
   final String sourceUserInput;
+  final bool localOnly;
   final int successfulToolCalls;
   final AiAnswerProvenance? provenance;
   final String? errorText;
@@ -63,6 +65,7 @@ class AiChatMessage {
     String? errorText,
   }) {
     return AiChatMessage(
+      localOnly: localOnly,
       role: role,
       bookId: bookId,
       bookName: bookName,
@@ -152,6 +155,33 @@ class AiChatSessionController extends ChangeNotifier {
   void clear() {
     if (_streaming || _messages.isEmpty) return;
     _messages.clear();
+    notifyListeners();
+  }
+
+  // Reconciliation replies stay out of unrelated query prompts.
+  void showReviewReply(
+    LedgerBook book,
+    MoneyCodeDisplay display,
+    String input,
+    String result,
+  ) {
+    if (_streaming || book.id != _selectedBookId) return;
+    for (final (role, text) in [
+      (AiChatRole.user, input),
+      (AiChatRole.assistant, result),
+    ]) {
+      _messages.add(
+        AiChatMessage(
+          role: role,
+          bookId: book.id,
+          bookName: book.name,
+          baseCurrencyCode: book.baseCurrencyCode,
+          moneyCodeDisplay: display,
+          text: text,
+          localOnly: true,
+        ),
+      );
+    }
     notifyListeners();
   }
 
@@ -439,7 +469,8 @@ class AiChatSessionController extends ChangeNotifier {
   List<AiTextMessage> _priorMessages() {
     return <AiTextMessage>[
       for (final message in _messages)
-        if (message.status == AiChatMessageStatus.done &&
+        if (!message.localOnly &&
+            message.status == AiChatMessageStatus.done &&
             message.text.trim().isNotEmpty)
           AiTextMessage(
             role: message.role == AiChatRole.user

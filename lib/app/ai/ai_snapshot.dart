@@ -58,14 +58,19 @@ String assetImagePrompt(AssetReview r) {
 只返回 JSON {"balances":[{"index":0,"currency":"CNY","amount":123.45,"base":null,"name":"资产名"}]}。
 按平台、名称、原币种唯一匹配候选，用 index。无法匹配时 index 必须为 null，name 写明平台与资产名称。
 只提取清晰的余额或持仓市值，保留正负号。跳过交易、收益、额度、卡号、历史数字、遮挡金额和有明细的合计。
-同一项目跨图去重，有冲突时跳过。禁止换汇、相加或猜测。外币的 base 只填明确显示的本位币折算金额，缺失填 null。
-没有可用余额返回空数组。币种用 ISO 代码。本位币 ${r.book.baseCurrencyCode}。候选 ${jsonEncode(candidates)}
+同一项目跨图去重，有冲突时分别列出两条供用户核实。禁止换汇、相加或猜测。外币的 base 只填明确显示的本位币折算金额，缺失填 null。
+单张截图明显为付款凭证、交易成功页或单笔收据时，忽略附带的账户余额，只返回 {"transaction":true,"balances":[]}。没有可用余额返回空数组。币种用 ISO 代码。本位币 ${r.book.baseCurrencyCode}。候选 ${jsonEncode(candidates)}
 ''';
 }
 
-List<AssetChange> parseAssetChanges(String response, AssetReview r) {
+List<AssetChange> parseAssetChanges(
+  String response,
+  AssetReview r, {
+  bool keepConflicts = false,
+}) {
   final rows = extractJsonObject(response)?['balances'];
   if (rows is! List || rows.length > 150) return [];
+  final observations = <AssetChange>[];
   final byKey = <String, AssetChange>{};
   final seen = <String>{};
   final labels = r.accounts.map(r.label).toList();
@@ -110,11 +115,11 @@ List<AssetChange> parseAssetChanges(String response, AssetReview r) {
       name = labels[index];
     }
     final key = id == null ? 'new:$name:$currency' : 'old:$id';
-    if (!seen.add(key)) {
+    if (!seen.add(key) && !keepConflicts) {
       byKey.remove(key);
       continue;
     }
-    byKey[key] = AssetChange(
+    final change = AssetChange(
       accountId: id,
       name: name,
       currency: currency,
@@ -123,6 +128,8 @@ List<AssetChange> parseAssetChanges(String response, AssetReview r) {
           ? null
           : (base as num?)?.toDouble(),
     );
+    byKey[key] = change;
+    observations.add(change);
   }
-  return byKey.values.toList();
+  return keepConflicts ? observations : byKey.values.toList();
 }

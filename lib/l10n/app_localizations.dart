@@ -8956,6 +8956,114 @@ abstract class AppLocalizations {
   /// **'账户明细'**
   String get assetViewAccount;
 
+  /// No description provided for @draftPayment.
+  ///
+  /// In zh, this message translates to:
+  /// **'看起来是付款凭证。请先核实是否已包含在本次差额里，避免重复记账。'**
+  String get draftPayment;
+
+  /// No description provided for @draftReason.
+  ///
+  /// In zh, this message translates to:
+  /// **'差额怎么记？可回复“微信算支出”或“基金亏了”，也可点选。'**
+  String get draftReason;
+
+  /// No description provided for @draftMisc.
+  ///
+  /// In zh, this message translates to:
+  /// **'其他'**
+  String get draftMisc;
+
+  /// No description provided for @draftMark.
+  ///
+  /// In zh, this message translates to:
+  /// **'投资损益'**
+  String get draftMark;
+
+  /// No description provided for @draftNote.
+  ///
+  /// In zh, this message translates to:
+  /// **'资产核对补记'**
+  String get draftNote;
+
+  /// No description provided for @draftSame.
+  ///
+  /// In zh, this message translates to:
+  /// **'账面一致'**
+  String get draftSame;
+
+  /// No description provided for @draftPending.
+  ///
+  /// In zh, this message translates to:
+  /// **'待说明'**
+  String get draftPending;
+
+  /// No description provided for @draftOpen.
+  ///
+  /// In zh, this message translates to:
+  /// **'首次纳入已有资产'**
+  String get draftOpen;
+
+  /// No description provided for @draftConflict.
+  ///
+  /// In zh, this message translates to:
+  /// **'金额冲突，点金额核实'**
+  String get draftConflict;
+
+  /// No description provided for @draftStale.
+  ///
+  /// In zh, this message translates to:
+  /// **'日期或账面已变，请重新发送这项截图'**
+  String get draftStale;
+
+  /// No description provided for @draftCancel.
+  ///
+  /// In zh, this message translates to:
+  /// **'放弃未保存的核对？'**
+  String get draftCancel;
+
+  /// No description provided for @draftCurrency.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅核对人民币。请单独发送人民币资产截图。'**
+  String get draftCurrency;
+
+  /// No description provided for @draftCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'可保存 / 待核对总数'**
+  String get draftCount;
+
+  /// No description provided for @draftExclude.
+  ///
+  /// In zh, this message translates to:
+  /// **'排除'**
+  String get draftExclude;
+
+  /// No description provided for @draftSaved.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保存所选项目，剩余项目可继续核对。'**
+  String get draftSaved;
+
+  /// No description provided for @draftRetry.
+  ///
+  /// In zh, this message translates to:
+  /// **'未确定对应项目，请说明资产名称和原因，或直接点选。'**
+  String get draftRetry;
+
+  /// No description provided for @draftPartial.
+  ///
+  /// In zh, this message translates to:
+  /// **'未核对项沿用原值或账面推算值。'**
+  String get draftPartial;
+
+  /// No description provided for @draftPrivacy.
+  ///
+  /// In zh, this message translates to:
+  /// **'原图、资产名称、平台和币种将发送给当前 AI 服务。回复核对问题时还会发送待核对金额。请先遮挡敏感信息，免费服务可能用于训练或人工审核。'**
+  String get draftPrivacy;
+
   /// No description provided for @snapshotAiImport.
   ///
   /// In zh, this message translates to:

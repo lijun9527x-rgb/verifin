@@ -18,7 +18,7 @@ class AppDatabase {
   final Database db;
 
   static const String defaultDatabaseName = 'verifin.db';
-  static const int schemaVersion = 22;
+  static const int schemaVersion = 23;
 
   /// 打开（或创建）数据库。测试通过 [factory]/[path] 注入 ffi 与内存路径；
   /// 真实平台留空则由 [resolveDatabaseFactory]/[resolveDatabasePath] 决定。
@@ -79,6 +79,7 @@ class AppDatabase {
         20: _migrateToV20,
         21: _migrateToV21,
         22: _migrateToV22,
+        23: _migrateToV23,
       };
 
   /// 只读暴露迁移注册表，供迁移矩阵测试把库推进到任意中间版本。生产代码勿用。
@@ -100,6 +101,19 @@ class AppDatabase {
       }
       await migrate(db);
     }
+  }
+
+  static const _draftTable =
+      'CREATE TABLE IF NOT EXISTS reconciliation_draft (id INTEGER PRIMARY KEY CHECK(id=1), payload TEXT NOT NULL)';
+  static Future<void> _migrateToV23(Database db) async {
+    await db.execute(_draftTable);
+    if (!await _tableExists(db, 'entries') ||
+        await _columnsExist(db, 'entries', const ['investment_mark'])) {
+      return;
+    }
+    await db.execute(
+      'ALTER TABLE entries ADD COLUMN investment_mark INTEGER NOT NULL DEFAULT 0',
+    );
   }
 
   static const String _assetSnapshotsTable = '''
@@ -936,6 +950,7 @@ class AppDatabase {
   /// 当前完整建表语句（供全新数据库 onCreate 用）。字段命名用 snake_case；
   /// 布尔存 0/1；时间存毫秒时间戳。已含历次迁移引入的列/表（parent_id、tags 等）。
   static const List<String> _schemaCurrent = <String>[
+    _draftTable,
     '''
     CREATE TABLE ledger_books (
       id TEXT PRIMARY KEY,
@@ -966,6 +981,7 @@ class AppDatabase {
       tag_ids TEXT,
       fee REAL NOT NULL DEFAULT 0,
       reimbursable INTEGER NOT NULL DEFAULT 0,
+      investment_mark INTEGER NOT NULL DEFAULT 0,
       excluded_from_budget INTEGER NOT NULL DEFAULT 0,
       refunded_amount REAL NOT NULL DEFAULT 0,
       refund_of TEXT,

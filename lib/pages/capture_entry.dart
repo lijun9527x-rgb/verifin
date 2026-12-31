@@ -13,6 +13,7 @@ import '../app/ai/ai_snapshot.dart';
 import '../app/image_picker_cleanup_io.dart';
 import '../app/common_widgets.dart';
 import 'ai_asset_review.dart';
+import 'ai_chat_page.dart';
 import '../app/veri_fin_controller.dart';
 import '../app/veri_fin_scope.dart';
 import '../l10n/app_localizations.dart';
@@ -176,18 +177,34 @@ Future<void> startScreenshotEntry(
     );
     if (asset == null || !context.mounted) return;
     if (asset) {
-      await reviewAssetImages(context, images, l.snapshotAiImport);
+      if (await reviewAssetImages(context, images, l.snapshotAiImport) &&
+          context.mounted &&
+          c.balanceDraft != null) {
+        await Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const AiChatPage()));
+      }
       return;
     }
   }
+  await confirmPaymentImage(context, images);
+}
+
+Future<bool> confirmPaymentImage(
+  BuildContext context,
+  List<Uint8List> images,
+) async {
+  final c = VeriFinScope.of(context);
+  final l = AppLocalizations.of(context);
+  final book = c.activeBook.id;
   if (!await showConfirmDialog(
         context,
-        title: l.snapshotAiSend,
+        title: l.screenshotEntryButton,
         message: l.snapshotAiPrivacy,
       ) ||
       !context.mounted ||
       book != c.activeBook.id) {
-    return;
+    return false;
   }
   final data = buildAiEntryContext(c);
   final draft = await runCaptureParse(context, () async {
@@ -201,7 +218,9 @@ Future<void> startScreenshotEntry(
   }, fallbackError: l.snapshotAiLimit);
   if (draft != null && context.mounted && book == c.activeBook.id) {
     await _confirmDraft(context, c, draft);
+    return true;
   }
+  return false;
 }
 
 /// 外部采集文本记账：分享的账单文本或自动化意图送入的原文，AI 解析成草稿确认。

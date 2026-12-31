@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import '../app/ai/ai_snapshot.dart';
+import '../app/ai/ai_entry_parser.dart';
 import '../app/common_widgets.dart';
 import '../app/currency_math.dart';
 import '../app/feedback.dart';
@@ -20,16 +21,27 @@ Future<bool> reviewAssetImages(
   final r = AssetReview(c);
   final l = AppLocalizations.of(context);
   final settings = c.aiSettings;
+  final prior = c.balanceDraft;
+  if (c.draftBook != null && prior == null ||
+      r.book.baseCurrencyCode != 'CNY') {
+    await VeriFeedbackHost.of(context).showMessage(
+      message: prior == null && c.draftBook != null
+          ? l.snapshotAiBook
+          : l.draftCurrency,
+    );
+    return false;
+  }
   final send = await showConfirmDialog(
     context,
     title: l.snapshotAiSend,
     message:
-        '${l.snapshotAiPrivacy}\n\n${settings.model} · ${Uri.tryParse(settings.baseUrl)?.host ?? ""}',
+        '${l.draftPrivacy}\n\n${settings.model} · ${Uri.tryParse(settings.baseUrl)?.host ?? ""}',
     confirmLabel: l.snapshotAiSend,
   );
   if (!send || !context.mounted || !r.current(c) || settings != c.aiSettings) {
     return false;
   }
+  var payment = false;
   final rows = await runCaptureParse(
     context,
     () async {
@@ -39,36 +51,36 @@ Future<bool> reviewAssetImages(
         assetImagePrompt(r),
         text,
       );
-      return parseAssetChanges(reply, r);
+      payment =
+          images.length == 1 &&
+          extractJsonObject(reply)?['transaction'] == true;
+      return parseAssetChanges(reply, r, keepConflicts: true);
     },
     progress: l.snapshotAiReading,
     fallbackError: l.snapshotAiError,
   );
   if (rows == null || !context.mounted) return false;
-  if (rows.isEmpty || !r.current(c)) {
-    await VeriFeedbackHost.of(context).showMessage(
-      message: rows.isEmpty ? l.snapshotAiEmpty : l.snapshotAiError,
-    );
+  if (!r.current(c) || settings != c.aiSettings) return false;
+  if (payment) {
+    if (prior != null) {
+      await VeriFeedbackHost.of(context).showMessage(message: l.draftPayment);
+      return false;
+    }
+    return confirmPaymentImage(context, images);
+  }
+  if (rows.isEmpty) {
+    await VeriFeedbackHost.of(context).showMessage(message: l.snapshotAiEmpty);
     return false;
   }
-  final selection = await Navigator.of(context).push<List<AssetChange>>(
-    MaterialPageRoute(
-      builder: (_) => AssetReviewPage(review: r, changes: rows),
-    ),
-  );
-  if (selection == null || !context.mounted) return false;
-  final ok = await runCaptureParse(
-    context,
-    () => c.applyAssetReview(r, selection),
-    progress: l.snapshotAiImport,
-    fallbackError: l.snapshotAiError,
-  );
-  if (context.mounted) {
-    await VeriFeedbackHost.of(
-      context,
-    ).showMessage(message: ok == true ? l.snapshotAiDone : l.snapshotAiError);
+  if (rows.any((x) => x.currency != 'CNY')) {
+    await VeriFeedbackHost.of(context).showMessage(message: l.draftCurrency);
+    return false;
   }
-  return ok == true;
+  final ok = await c.addObservations(r, prior, rows);
+  if (!ok && context.mounted) {
+    await VeriFeedbackHost.of(context).showMessage(message: l.snapshotAiError);
+  }
+  return ok;
 }
 
 class AssetReviewPage extends StatefulWidget {
@@ -226,6 +238,12 @@ Future<void> showAssetHistory(BuildContext context) async {
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          for (final month in c.assetSnapshots.where(
+            (m) => m.reconciliations.isNotEmpty,
+          ))
+            Text(
+              '${l.yearMonth(month.month)} · ${l.draftMark} ${formatUserMoney(c.investmentTotal(month.month), "CNY", forceUnit: true)}',
+            ),
           if (history.isEmpty) Text(l.snapshotAiNoHistory),
           for (final batch in history.reversed) ...[
             Text(

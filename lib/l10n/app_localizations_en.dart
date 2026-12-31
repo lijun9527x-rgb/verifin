@@ -5143,6 +5143,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assetViewAccount => 'By account';
 
   @override
+  String get draftPayment =>
+      'This looks like a receipt. Check whether it is already included in the balance difference before recording it.';
+
+  @override
+  String get draftReason => 'Explain the difference in chat or choose below.';
+
+  @override
+  String get draftMisc => 'Other';
+
+  @override
+  String get draftMark => 'Investment change';
+
+  @override
+  String get draftNote => 'Reconciliation entry';
+
+  @override
+  String get draftSame => 'Matched';
+
+  @override
+  String get draftPending => 'Pending';
+
+  @override
+  String get draftOpen => 'Add existing holding';
+
+  @override
+  String get draftConflict => 'Conflicting values. Tap to correct.';
+
+  @override
+  String get draftStale => 'Date or balance changed. Send a fresh image.';
+
+  @override
+  String get draftCancel => 'Discard pending items?';
+
+  @override
+  String get draftCurrency =>
+      'Only CNY is supported. Send CNY holdings separately.';
+
+  @override
+  String get draftCount => 'Ready / total';
+
+  @override
+  String get draftExclude => 'Exclude';
+
+  @override
+  String get draftSaved => 'Saved. You can continue with the remaining items.';
+
+  @override
+  String get draftRetry => 'Specify the asset and reason, or select below.';
+
+  @override
+  String get draftPartial => 'Unreviewed items use prior or estimated values.';
+
+  @override
+  String get draftPrivacy =>
+      'The provider receives images, asset names, platforms and currencies, plus pending amounts on follow-up. Redact sensitive data. Free services may use it for training or human review.';
+
+  @override
   String get snapshotAiImport => 'Update assets';
 
   @override

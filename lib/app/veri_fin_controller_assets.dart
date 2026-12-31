@@ -66,7 +66,8 @@ extension AssetSnapshotOperations on VeriFinController {
     final balances = {
       for (final account in selected.values) account.id: account.initialBalance,
     };
-    for (final entry in entries) {
+    for (final entry in _entries) {
+      if (entry.bookId != activeBook.id) continue;
       if (!accountEffectDate(entry).isBefore(cutoff)) continue;
       for (final id in [
         entry.accountId,

@@ -87,6 +87,10 @@ mixin _ControllerState on ChangeNotifier {
   final List<LedgerEntry> _entries = <LedgerEntry>[];
   final List<LedgerBook> _ledgerBooks = <LedgerBook>[];
   final List<AssetMonthSnapshot> _assetSnapshots = [];
+  String? _draftJson;
+  String? get draftBook => _draftJson == null
+      ? null
+      : (jsonDecode(_draftJson!) as Map)['book'] as String?;
   Future<void> _assetSnapshotSaveTail = Future.value();
   final List<Account> _accounts = <Account>[];
   final List<AccountGroup> _accountGroups = <AccountGroup>[];
@@ -400,6 +404,8 @@ mixin _ControllerState on ChangeNotifier {
     _assetSnapshots
       ..clear()
       ..addAll(await _repository.loadAssetSnapshots());
+    final repo = _repository;
+    if (repo is SqliteLedgerRepository) _draftJson = await repo.loadDraft();
     final entries = await _repository.loadEntries();
     entries.sort(_compareEntriesLatestFirst);
     _entries
@@ -1164,6 +1170,8 @@ mixin _ControllerState on ChangeNotifier {
   }
 
   LedgerDataSnapshot _ledgerDataSnapshot({
+    bool clearDraft = false,
+    List<AssetMonthSnapshot>? months,
     List<LedgerBook>? books,
     List<Account>? accounts,
     List<AccountGroup>? accountGroups,
@@ -1178,7 +1186,8 @@ mixin _ControllerState on ChangeNotifier {
     Map<String, double>? dailyBudgets,
   }) {
     return LedgerDataSnapshot(
-      assetSnapshots: List.of(_assetSnapshots),
+      clearDraft: clearDraft,
+      assetSnapshots: months ?? List.of(_assetSnapshots),
       books: books ?? List<LedgerBook>.of(_ledgerBooks),
       accounts: accounts ?? List<Account>.of(_accounts),
       accountGroups: accountGroups ?? List<AccountGroup>.of(_accountGroups),

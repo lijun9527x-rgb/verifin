@@ -40,3 +40,7 @@ Controller 经 repository 写库。`VeriFinController.create()` 是生产初始�
 文档与实现不一致时，以第 1 条为准，核实后同步修正文档。
 
 月度资产快照与统一支出账户见 [monthly-assets.md](monthly-assets.md)。账户能力 `type`、资产性质 `assetClass` 与所属银行卡/平台 `groupId` 独立。
+
+## AI 资产核对
+
+SQLite v23 增加 reconciliation_draft 单行任务及 entries.investment_mark。控制器通过 writeDraft 比较旧版本，在同一事务更新草稿、流水、账户、分类和月快照。恢复备份、初始化与删除相应账本时清除任务。
