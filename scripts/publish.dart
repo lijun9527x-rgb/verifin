@@ -1,4 +1,4 @@
-// 发布脚本：递增版本 → 质量门禁 → 提交/打标签/推送。
+// 发布脚本：递增版本 → 提交/打标签/推送 → 云端核对测试结果。
 //
 // 用法：
 //   dart run scripts/publish.dart patch           # 1.18.20 → 1.18.21
@@ -62,14 +62,21 @@ Future<int> _run(List<String> arguments) async {
   final spec = options.rest.single;
 
   step('检查工作树');
+  final branch = await capture([
+    'git',
+    'branch',
+    '--show-current',
+  ], workingDirectory: root);
+  if (branch.stdout.trim() != 'main') throw ScriptException('只能从 main 发布。');
   final status = await capture(<String>[
     'git',
     'status',
     '--porcelain',
+    '--untracked-files=no',
   ], workingDirectory: root);
   if (status.stdout.trim().isNotEmpty) {
     if (!dryRun) {
-      throw ScriptException('工作树不干净：发布提交会把无关改动一起带上。先提交或 stash。');
+      throw ScriptException('存在未提交的已跟踪改动。请先处理。');
     }
     warn('工作树不干净（dry-run 只做检查，不写入）。');
   } else {
@@ -137,18 +144,14 @@ Future<int> _run(List<String> arguments) async {
   if (remote.exitCode == 0) {
     throw ScriptException('标签 ${next.tag} 已存在（origin）。');
   }
+  if (remote.exitCode != 2) throw ScriptException('无法核实远端标签。');
   success('标签可用');
 
   if (dryRun) {
     step('dry-run：将要执行');
     info('  1. 写入 pubspec.yaml 与 lib/app/app_version.dart：${next.label}');
-    info(
-      '  2. dart format . && flutter pub get && flutter analyze && flutter test',
-    );
-    info('  3. git add -A && git commit -m "chore: release ${next.tag}"');
-    info(
-      '  4. git tag ${next.tag} && git push origin main && git push origin ${next.tag}',
-    );
+    info('  2. 只提交两个版本文件，创建 ${next.tag} 标签');
+    info('  3. 同时推送 main 和标签，由云端判断是否需要全量测试');
     info('');
     success('dry-run 结束：未做任何改动。');
     return 0;
@@ -158,27 +161,30 @@ Future<int> _run(List<String> arguments) async {
   writeRepoVersion(root, next);
   success('pubspec.yaml / app_version.dart 已更新');
 
-  step('质量门禁');
-  await run(<String>['dart', 'format', '.'], workingDirectory: root);
-  await run(<String>['flutter', 'pub', 'get'], workingDirectory: root);
-  await run(<String>['flutter', 'analyze'], workingDirectory: root);
-  await run(<String>['flutter', 'test'], workingDirectory: root);
-
+  if (readRepoVersion(root).label != next.label ||
+      readAppVersionLabel(root) != 'v${next.label}') {
+    throw ScriptException('版本文件不一致，停止发布。');
+  }
   step('提交、打标签、推送');
-  await run(<String>['git', 'add', '-A'], workingDirectory: root);
+  await run(['git', 'diff', '--check'], workingDirectory: root);
   await run(<String>[
     'git',
     'commit',
+    '--only',
     '-m',
     'chore: release ${next.tag}',
+    '--',
+    'pubspec.yaml',
+    'lib/app/app_version.dart',
   ], workingDirectory: root);
   await run(<String>['git', 'tag', next.tag], workingDirectory: root);
-  await run(<String>['git', 'push', 'origin', 'main'], workingDirectory: root);
-  await run(<String>[
+  await run([
     'git',
     'push',
+    '--atomic',
     'origin',
-    next.tag,
+    'main',
+    'refs/tags/${next.tag}',
   ], workingDirectory: root);
 
   success('已推送 ${next.tag}（${next.label}）');

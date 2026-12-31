@@ -10,37 +10,23 @@ permissions:
 
 jobs:
   checks:
-    name: Analyze, Test
+    name: Verify main CI
     runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      actions: read
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
         with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@v1
         with:
-          channel: stable
-          flutter-version: '3.47.2'
-          cache: true
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Check formatting
-        # 与 ci.yml 保持一致：打标签的发布提交同样必须通过格式门禁。
-        run: dart format --output=none --set-exit-if-changed .
-
-      - name: Analyze
-        run: flutter analyze
-
-      - name: Test
-        run: flutter test
+          sdk: '3.13.2'
+      - name: Require successful CI for this exact commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: dart scripts/ci_release.dart wait
 
   android:
     name: Android APK + AAB
@@ -65,10 +51,6 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
-
-      # 发布包与已评审外观同源，不再需要额外构建参数；先跑设计契约测试。
-      - name: Verify design flows
-        run: flutter test test/design_consistency_test.dart test/page_smoke_test.dart test/home_density_test.dart test/anchored_menu_test.dart test/material_stability_test.dart test/navigation_settings_test.dart
 
       - name: Build release APK (github flavor)
         # GitHub 自分发包：github flavor，保留应用内一键自更新（REQUEST_INSTALL_PACKAGES）。

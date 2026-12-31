@@ -135,7 +135,7 @@ debug 支持 hot reload；最终图形/选图/插件行为必须另外用 releas
 - 材质与导航验收：强停冷启、四页切换、底栏点击/页面滑动/取消、菜单与弹层进出、深浅色、前后台。
   卡片、弹层与默认停靠底栏必须保持不透明实色；作为可选底部导航样式的液态玻璃
   （`root_navigation_liquid_glass.dart` 适配的本地 vendor `GlassTabBar.bottom`）是唯一例外。其他位置出现背景模糊、渐变或 Shader 滤镜即为回归。
-- 提交前 format、analyze、全量测试及发布外观专项；数据库相关改动跑 ffi 持久化/迁移矩阵。
+- 提交前格式化、静态分析和相关测试，main 全量测试已包含外观测试；数据库相关改动跑 ffi 持久化/迁移矩阵。
 - 正式 APK/AAB 只由授权后的 CI 发布生成。本地 APK 是诊断证据，不作为正式交付。
 - GitHub 自分发 APK 由 CI 校验：原生库只能包含 `arm64-v8a`，且 `versionCode` 必须与 `pubspec.yaml` 的 build number 一致；ABI 拆分不得恢复默认的 versionCode 偏移，否则 GitHub / Play 渠道间无法正常覆盖升级。
 - CI 成功后下载同签名、更高 versionCode APK 覆盖安装，保留账目；用户验收后才提升 Latest。
@@ -147,10 +147,14 @@ debug 支持 hot reload；最终图形/选图/插件行为必须另外用 releas
 
 ## 云端测试
 
-推送到 main 或在 GitHub Actions → CI → Run workflow 手动触发。verify 运行全量 Flutter 测试（含资产快照和 AI 录入）并构建 github debug APK。Android cloud smoke 在单独的 Linux 主机上启动 API 34 模拟器，避免编译与模拟器争用内存。此任务不运行 integration_test 或原生仪器测试。
+普通推送到 main 或在 GitHub Actions → CI → Run workflow 手动触发。verify 运行全量 Flutter 测试（含资产快照和 AI 录入）并构建 github debug APK。Android cloud smoke 在单独的 Linux 主机上启动 API 34 模拟器，避免编译与模拟器争用内存。此任务不运行 integration_test 或原生仪器测试。
 
 在空白模拟器上检查首次启动、跳过引导、首页、资产、月度资产对照。保存默认测试账户的月度快照，强制停止应用后重新打开对照页，检查已保存状态。仅操作模拟器，不修改真实账目或调用 AI。模拟器任务限时 18 分钟。未通过时先检查失败步骤，再查看截图和日志。模拟器启动前失败可能没有报告。
 
 打开运行详情 → Artifacts → android-report，解压后按序查看 PNG、界面 XML、步骤和 logcat，保留 7 天。cloud-apk 是任务间传递的调试包，保留 1 天。仓库可见范围内的用户可能下载产物，禁止引入真实账本、截图或密钥。此流程不创建 Release。真机权限、OEM 行为及正式包升级需另行验收。
+
+发布脚本同时推送 main 和标签，不在本机重跑全量测试。发布提交只允许 pubspec.yaml 与 app_version.dart 中对应的版本号变化，可附带 CHANGELOG.md。CI 对比推送前后的文件内容，并检查推送前 main 的最近一次 CI 是否完成全量验证和模拟器检查。未找到记录、历史不足、查询失败或其他文件变化均走完整云测。手动运行 CI 始终执行完整检查。
+
+标签工作流核对版本后等待相同提交的 main CI 成功，最多等待 45 分钟。失败或无记录时停止打包。若标签先到且 3 分钟仍无对应记录，在 main 同一提交手动运行 CI 后重试发布任务。签名、APK 架构与版本校验保持不变。
 
 云测还会重启后从底栏进入 AI 并打开配置页。模拟器不填写 API Key，不发送原图。

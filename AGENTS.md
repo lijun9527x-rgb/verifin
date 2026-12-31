@@ -166,7 +166,7 @@ third_party/                  # 本地 vendor 源码（jdenticon_dart、liquid_g
 - Widget 测试覆盖用户可见行为：渲染、点击、导航、表单校验、空态、错误反馈和持久化结果；纯计算覆盖边界、空输入、时区/日期和非法参数。
 - SQLite 相关改动要运行 repository、controller persistence、migration matrix、model roundtrip 和 repository contract 测试；不要只依赖内存仓储。
 - 修复 bug 必须补能在修复前失败的回归测试。导入 parser 使用真实 fixture，避免只测手工构造的理想输入。
-- 功能改动完成后至少运行 `flutter analyze` 和 `flutter test`。Android/图片/通知/文件/权限/R8 改动还要说明所需的 CI release APK 真机验收项。
+- 开发时运行静态分析和改动相关测试，全量测试由 main 云测执行。Android/图片/通知/文件/权限/R8 改动还要说明所需的 CI release APK 真机验收项。
 
 ## Build Commands
 
@@ -191,12 +191,12 @@ dart run scripts/widget_previews.dart
 - 不再维护 Web 预览、WASM 或浏览器测试；不要创建独立演示 UI。布局测试保留 393×852 与窄屏尺寸；视觉迭代保留首页预算圆环、支出/剩余日均、概览指标方块和“我的”四列宫格。
 - 手机开发前先按 `docs/dev/android-development.md` 检测 Flutter（与 CI 固定版本一致）、Java、Android SDK、adb 与 `local.properties`。缺工具时优先复用已安装版本；**需要安装或升级会改动现有 SDK/JDK/PATH 的，先说明影响并取得用户同意**，安装后复检。权限、下载或手机授权实际受阻时才请求用户处理。
 - **Android 构建的 NDK/CMake 前置**：Flutter 3.47 的 Gradle 插件会强制使用 NDK `28.2.13676358`；AGP 9 默认使用 CMake `3.22.1`。构建前确认 `<android-sdk>/ndk/28.2.13676358/source.properties` 与 `<android-sdk>/cmake/3.22.1/bin/cmake.exe` 存在。`cmdline-tools` 23 已弃用 `sdkmanager`，不要依赖 Flutter 的自动 NDK 安装；用 Android Studio SDK Manager 或 `android sdk install` 安装。
-- 提交前执行 `dart format .`、`flutter analyze` 和 `flutter test`。只改文档时至少做 `git diff --check`、链接和路径校验，可不运行 Flutter 测试，但要在汇报中说明。
+- 提交前格式化改动文件，执行静态分析和相关测试。只改文档时至少做 `git diff --check`、链接和路径校验，可不运行 Flutter 测试，但要在汇报中说明。
 - 不把本地 `flutter build apk` 当成交付依据；正式 APK/AAB 由 GitHub Actions 构建。
 
 ### CI 与发版
 
-- `.github/workflows/ci.yml` 在每次 push 到 `main` 时执行格式检查、analyze、全量测试和 `github` flavor Android debug APK 编译门禁；该 APK 传给独立 Android 模拟器检查月度快照保存与重启恢复，不作为交付物。云测入口为 scripts/cloud_smoke.dart，详见 docs/dev/android-development.md。
+- `.github/workflows/ci.yml` 在普通 push 到 `main` 和手动触发时执行格式检查、analyze、全量测试和 `github` flavor Android debug APK 编译门禁；该 APK 传给独立 Android 模拟器检查月度快照保存与重启恢复，不作为交付物。云测入口为 scripts/cloud_smoke.dart，详见 docs/dev/android-development.md。
 - `.github/workflows/flutter.yml` 只在推送 `vX.Y.Z` 标签时触发发布构建：
   - GitHub 自分发：arm64-v8a APK，`--flavor github --split-per-abi`；必须保持 `force-version-code-ignoring-abi=true`，否则 ABI 版本号偏移会破坏 GitHub / Play 渠道间的覆盖升级。
   - Google Play：AAB，`--flavor play --dart-define=SELF_UPDATE=false`。
@@ -206,11 +206,11 @@ dart run scripts/widget_previews.dart
 
 **发版必须得到用户明确授权。** 打标签会推送远端并触发 CI，不能自行执行。实际顺序如下：
 
-1. 先跑 `dart run scripts/doctor.dart` 确认环境（Flutter 版本必须等于 CI 固定版本、Android SDK/JDK 可用、工作树干净）。
+1. 先跑 `dart run scripts/doctor.dart` 确认环境（Flutter 版本必须等于 CI 固定版本；仅云端构建时本地不要求 Android SDK/JDK；已跟踪文件无未提交改动）。
 2. 确定版本号与日期，把 `CHANGELOG.md` 顶部 `## [Unreleased]` 提升为本次版本，并在其上新建空的 `## [Unreleased]`。`CHANGELOG.md` 只保留未发布改动与最近一个次版本线；更早版本的**源码归档以 git 标签为准**，不再回填。
-3. 提交 CHANGELOG 变更，确认当前分支是 `main` 且工作树完全干净。
+3. 提交 CHANGELOG 变更，确认当前分支是 `main` 且无已跟踪文件的未提交改动。保留未跟踪文件。
 4. 运行发布脚本，参数可取 `patch`、`minor`、`major` 或显式版本号（如 `1.2.3`）：`dart run scripts/publish.dart patch`。脚本会再次校验「本机 Flutter 版本 == CI 固定版本」，不一致直接失败（analyzer 的 lint 集合随版本变化，本地绿不代表 CI 绿）；`--dry-run` 只打印将要执行的步骤。
-5. 脚本更新 `pubspec.yaml` 与 `lib/app/app_version.dart`，执行格式化、依赖安装、analyze、test，创建 `chore: release vX.Y.Z` 提交、标签并推送；推送标签触发 CI 构建 APK/AAB 并创建 GitHub **预发布**（不标记 Latest）。
+5. 脚本更新 `pubspec.yaml` 与 `lib/app/app_version.dart`，仅提交这两个文件，创建 `chore: release vX.Y.Z` 提交和标签并原子推送。仅版本字段和可选更新日志有变化且前一 main 提交完整云测通过时复用结果，否则 main 完整测试。标签任务等待相同提交的 main CI 成功后构建 APK/AAB 并创建 GitHub **预发布**（不标记 Latest）。
 6. 下载 CI 生成的预发布 APK 真机验收；通过后在 GitHub 上把该 Release **提升为正式版并标记 Latest**（`prerelease` 去掉）。
 7. 清理没被提升的预发布（见下）。
 
@@ -231,7 +231,7 @@ dart run scripts/widget_previews.dart
 
 - `scripts/` 下的任务脚本一律用 **Dart** 实现（`dart run scripts/<name>.dart`），不再维护 `.sh` / `.ps1` 双份：Dart 是本项目必然存在的运行时，跨平台只有一份实现，且 `dart format` 与 `flutter analyze` 会把脚本一起纳入质量门禁。
 - 纯逻辑放 `scripts/src/`（可被 `test/` 直接单测，如 `test/scripts_version_test.dart`），入口脚本只做编排；脚本依赖只加 `dev_dependencies`，不得影响 APK。
-- 现有脚本：`doctor.dart`（环境自检：Flutter 版本对齐 CI、Android SDK/JDK/adb/gh、工作树）、`publish.dart`（发版）、`prune_prereleases.dart`（清理预发布）、`clean.dart`（清理构建产物）、`widget_previews.dart`（在设备上重导出桌面组件的选择器预览 PNG，改组件视觉后必须重跑）。
+- `ci_release.dart` 在 Actions 中判断测试复用并验证发布提交。现有脚本：`doctor.dart`（环境自检：Flutter 版本对齐 CI、Android SDK/JDK/adb/gh、工作树）、`publish.dart`（发版）、`prune_prereleases.dart`（清理预发布）、`clean.dart`（清理构建产物）、`widget_previews.dart`（在设备上重导出桌面组件的选择器预览 PNG，改组件视觉后必须重跑）。
 
 ## 领域约束
 

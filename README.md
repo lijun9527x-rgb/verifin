@@ -94,6 +94,8 @@ flutter analyze && flutter test
 
 GitHub Actions 的 CI 在独立模拟器上检查首次启动、保存月度快照及重启后读取快照。查看截图请下载 [云测报告](docs/dev/android-development.md#云端测试) 中说明的 android-report。
 
+开发时运行相关测试。main 云测覆盖全量测试与 Android 模拟器，纯版本发布可复用上次完整云测结果。标签构建等待同一提交的 main 检查通过。
+
 正式 APK/AAB 由 CI 构建，本地 APK 不作为交付物。渠道差异、R8 和签名约束以 [技术决策](docs/dev/tech-decisions.md) 与工作流为准。
 
 ## 文档
