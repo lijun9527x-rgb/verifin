@@ -41,8 +41,9 @@ Future<void> screen(String name, List<String> labels, {bool tap = true}) async {
       if (!texts.any(
         (m) =>
             labels.any((s) => m[1]!.startsWith(s) || m[1]!.endsWith('&#10;$s')),
-      ))
+      )) {
         continue;
+      }
       final bounds = RegExp(
         r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',
       ).firstMatch(node);
