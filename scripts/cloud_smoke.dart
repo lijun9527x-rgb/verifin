@@ -38,7 +38,11 @@ Future<void> screen(String name, List<String> labels, {bool tap = true}) async {
     for (final node in xml.split('<node ').reversed) {
       if (!node.contains('package="$app"')) continue;
       final texts = RegExp(r'(?:text|content-desc)="([^"]*)"').allMatches(node);
-      if (!texts.any((m) => labels.any((s) => m[1]!.startsWith(s)))) continue;
+      if (!texts.any(
+        (m) =>
+            labels.any((s) => m[1]!.startsWith(s) || m[1]!.endsWith('&#10;$s')),
+      ))
+        continue;
       final bounds = RegExp(
         r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',
       ).firstMatch(node);
@@ -76,10 +80,15 @@ Future<void> main() async {
     await screen('02-onboarding', ['Skip', '跳过']);
     await screen('03-home', ['Assets', '资产']);
     await screen('04-assets', ['Monthly asset comparison', '月度资产对照']);
-    await screen('05-monthly', ['By bank', '按银行卡'], tap: false);
+    await screen('05-monthly', ['Reconcile balances', '核对余额']);
+    await screen('06-editor', ['Save', '保存']);
+    const saved = ['Saved', '已保存'];
+    await screen('07-saved', saved, tap: false);
     await adb(['shell', 'am', 'force-stop', app]);
     await launch();
-    await screen('06-restart', ['Reports', '看板'], tap: false);
+    await screen('08-restart', ['Assets', '资产']);
+    await screen('09-assets', ['Monthly asset comparison', '月度资产对照']);
+    await screen('10-persisted', saved, tap: false);
   } catch (error) {
     stderr.writeln(error);
     exitCode = 1;
