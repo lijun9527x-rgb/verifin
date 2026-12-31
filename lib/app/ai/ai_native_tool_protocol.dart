@@ -36,7 +36,12 @@ class AiNativeCompletionAccumulator {
 
   AiCompletionResult build() {
     final toolCalls = <AiNativeToolCall>[];
-    for (final index in _calls.keys.toList()..sort()) {
+    // 标准调用按下标排序。缺少下标的调用按首次出现顺序排列（-1、-2…）。
+    final indices = [
+      ...(_calls.keys.where((i) => i >= 0).toList()..sort()),
+      ..._calls.keys.where((i) => i < 0),
+    ];
+    for (final index in indices) {
       final call = _calls[index]!.build();
       if (call == null) {
         throw AiException(
@@ -62,8 +67,10 @@ class _ToolCallBuilder {
   final StringBuffer _name = StringBuffer();
   final StringBuffer _arguments = StringBuffer();
   String? _id;
+  String? _signature;
 
   void append(AiToolCallDelta delta) {
+    _signature ??= delta.thoughtSignature;
     final id = delta.id;
     if (id != null && id.isNotEmpty) _id ??= id;
     final name = delta.name;
@@ -78,6 +85,7 @@ class _ToolCallBuilder {
     if (id == null || id.isEmpty || name.isEmpty) return null;
     return AiNativeToolCall(
       id: id,
+      thoughtSignature: _signature,
       name: name,
       arguments: _arguments.isEmpty ? '{}' : _arguments.toString(),
     );

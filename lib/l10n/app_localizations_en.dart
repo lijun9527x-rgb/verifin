@@ -3388,6 +3388,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiDetectCapabilities => 'Detect capabilities';
 
   @override
+  String get aiProbeCompletion => '1/3 · Connection';
+
+  @override
+  String get aiProbeStream => '2/3 · Streaming';
+
+  @override
+  String get aiProbeTools => '3/3 · Tool calls';
+
+  @override
   String get aiDetectingCapabilities =>
       'Checking connection, streaming, and Tool Calls…';
 

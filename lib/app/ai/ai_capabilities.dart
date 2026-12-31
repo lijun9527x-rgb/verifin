@@ -153,9 +153,12 @@ typedef AiCapabilityStreamTransport =
       List<Map<String, Object?>> tools,
     );
 
+enum AiProbeStage { completion, stream, tools }
+
 /// 依次验证普通补全、SSE 与原生 Tool Calls。探测请求不含任何账目数据。
 Future<AiCapabilityProfile> detectAiCapabilities({
   required AiSettings settings,
+  void Function(AiProbeStage)? onStage,
   AiCapabilityCompleteTransport? completeTransport,
   AiCapabilityStreamTransport? streamTransport,
   DateTime? checkedAt,
@@ -169,6 +172,7 @@ Future<AiCapabilityProfile> detectAiCapabilities({
       (messages, tools) =>
           aiAgentStream(settings: settings, messages: messages, tools: tools);
 
+  onStage?.call(AiProbeStage.completion);
   final ping = await complete(const <AiAgentMessage>[
     AiTextMessage.system('Reply with the single word OK.'),
     AiTextMessage.user('ping'),
@@ -177,6 +181,7 @@ Future<AiCapabilityProfile> detectAiCapabilities({
     throw AiException(AiErrorCode.badResponse, detail: 'empty health check');
   }
 
+  onStage?.call(AiProbeStage.stream);
   final streamEvents = await stream(const <AiAgentMessage>[
     AiTextMessage.system('Reply with the single word OK.'),
     AiTextMessage.user('stream ping'),
@@ -187,6 +192,7 @@ Future<AiCapabilityProfile> detectAiCapabilities({
     throw AiException(AiErrorCode.badResponse, detail: 'empty stream check');
   }
 
+  onStage?.call(AiProbeStage.tools);
   var capability = AiNativeToolCapability.unsupported;
   try {
     final probe = await complete(

@@ -327,8 +327,19 @@ class _AiSettingsPageState extends State<AiSettingsPage> {
       _statusIsError = false;
       _statusText = l10n.aiDetectingCapabilities;
     });
+    var stage = l10n.aiProbeCompletion;
     try {
-      final profile = await detectAiCapabilities(settings: settings);
+      final profile = await detectAiCapabilities(
+        settings: settings,
+        onStage: (step) {
+          stage = switch (step) {
+            AiProbeStage.completion => l10n.aiProbeCompletion,
+            AiProbeStage.stream => l10n.aiProbeStream,
+            AiProbeStage.tools => l10n.aiProbeTools,
+          };
+          if (mounted) setState(() => _statusText = stage);
+        },
+      );
       if (!mounted) {
         return;
       }
@@ -350,7 +361,8 @@ class _AiSettingsPageState extends State<AiSettingsPage> {
       ).logger?.error('AI 能力检测失败', source: 'ai', error: error);
       setState(() {
         _statusIsError = true;
-        _statusText = l10n.connectionFailed(aiErrorMessage(l10n, error));
+        _statusText =
+            '$stage\n${l10n.connectionFailed(aiErrorMessage(l10n, error))}';
       });
     } catch (error) {
       if (!mounted) {
@@ -361,7 +373,7 @@ class _AiSettingsPageState extends State<AiSettingsPage> {
       ).logger?.error('AI 能力检测失败', source: 'ai', error: error);
       setState(() {
         _statusIsError = true;
-        _statusText = l10n.connectionFailed(l10n.aiErrUnknown);
+        _statusText = '$stage\n${l10n.connectionFailed(l10n.aiErrUnknown)}';
       });
     } finally {
       if (mounted) {

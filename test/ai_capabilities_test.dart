@@ -36,8 +36,10 @@ void main() {
 
   test('detection checks completion, stream and native tools', () async {
     var completeCalls = 0;
+    final stages = <AiProbeStage>[];
     final profile = await detectAiCapabilities(
       settings: settings,
+      onStage: stages.add,
       checkedAt: DateTime.utc(2026, 8, 6),
       completeTransport: (messages, tools) async {
         completeCalls += 1;
@@ -66,6 +68,7 @@ void main() {
     );
 
     expect(completeCalls, 2);
+    expect(stages, AiProbeStage.values);
     expect(profile.nativeToolCalls, AiNativeToolCapability.supported);
   });
 

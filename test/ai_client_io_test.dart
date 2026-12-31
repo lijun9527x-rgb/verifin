@@ -7,6 +7,7 @@ import 'package:verifin/app/ai/ai_snapshot.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:verifin/app/ai/ai_agent_message.dart';
 import 'package:verifin/app/ai/ai_client.dart';
+import 'package:verifin/app/ai/ai_native_tool_protocol.dart';
 import 'package:verifin/app/ai/ai_completion_event.dart';
 import 'package:verifin/app/ai/ai_settings.dart';
 
@@ -168,6 +169,75 @@ void main() {
     expect(body['tool_choice'], 'auto');
     expect(body['tools'], hasLength(1));
   });
+
+  test(
+    'Gemini calls without indices are grouped by id and preserve signatures',
+    () async {
+      final settings = await _serve((request) async {
+        await _requestJson(request);
+        request.response.headers.contentType = ContentType(
+          'text',
+          'event-stream',
+          charset: 'utf-8',
+        );
+        for (final call in [
+          {
+            'id': 'a',
+            'function': {'name': 'summary', 'arguments': '{"a":'},
+            'extra_content': {
+              'google': {'thought_signature': 'sample'},
+              'unused': 'drop',
+            },
+          },
+          {
+            'id': 'b',
+            'function': {
+              'name': 'other',
+              'arguments': {'b': 2},
+            },
+          },
+          {
+            'id': 'a',
+            'function': {'arguments': '1}'},
+          },
+        ]) {
+          _sse(request.response, {
+            'choices': [
+              {
+                'delta': {
+                  'tool_calls': [call],
+                },
+              },
+            ],
+          });
+        }
+        _sse(request.response, {
+          'choices': [
+            {'delta': {}, 'finish_reason': 'stop'},
+          ],
+        });
+        _sse(request.response, '[DONE]');
+        await request.response.close();
+      });
+      final result = collectNativeCompletion(
+        await aiAgentStream(
+          settings: settings,
+          messages: messages,
+          tools: tools,
+        ).toList(),
+      );
+      expect(result.toolCalls.map((e) => e.id), ['a', 'b']);
+      expect(result.toolCalls.first.decodeArguments(), {'a': 1});
+      expect(result.toolCalls.last.decodeArguments(), {'b': 2});
+      expect(result.toolCalls.first.toJson()['extra_content'], {
+        'google': {'thought_signature': 'sample'},
+      });
+      expect(
+        result.toolCalls.last.toJson().containsKey('extra_content'),
+        isFalse,
+      );
+    },
+  );
 
   test('stream accepts a finish reason when endpoint omits DONE', () async {
     final settings = await _serve((request) async {
@@ -384,6 +454,9 @@ void main() {
                 'tool_calls': <Object?>[
                   <String, Object?>{
                     'id': 'call_1',
+                    'extra_content': {
+                      'google': {'thought_signature': 'mock'},
+                    },
                     'type': 'function',
                     'function': <String, Object?>{
                       'name': 'summary',
@@ -409,6 +482,7 @@ void main() {
     expect(result.finishReason, AiFinishReason.toolCalls);
     expect(result.reasoningContent, 'private');
     expect(result.toolCalls.single.name, 'summary');
+    expect(result.toolCalls.single.thoughtSignature, 'mock');
     expect(result.toolCalls.single.decodeArguments(), <String, Object?>{
       'range': 'thisMonth',
     });

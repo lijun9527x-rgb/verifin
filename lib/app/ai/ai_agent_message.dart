@@ -8,6 +8,7 @@ class AiNativeToolCall {
     required this.id,
     required this.name,
     required this.arguments,
+    this.thoughtSignature,
   });
 
   final String id;
@@ -15,6 +16,9 @@ class AiNativeToolCall {
 
   /// OpenAI-compatible 协议要求 arguments 保持 JSON 字符串形态。
   final String arguments;
+
+  /// 仅在同一轮工具调用中回传给 Gemini，不进入聊天历史、界面或日志。
+  final String? thoughtSignature;
 
   Map<String, Object?>? decodeArguments() {
     try {
@@ -28,6 +32,10 @@ class AiNativeToolCall {
   Map<String, Object?> toJson() => <String, Object?>{
     'id': id,
     'type': 'function',
+    if (thoughtSignature != null)
+      'extra_content': {
+        'google': {'thought_signature': thoughtSignature},
+      },
     'function': <String, Object?>{'name': name, 'arguments': arguments},
   };
 }

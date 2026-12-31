@@ -140,6 +140,7 @@ Stream<AiCompletionEvent> aiAgentStream({
         .timeout(idleTimeout)
         .transform(utf8.decoder)
         .transform(const LineSplitter());
+    final implicitIndices = <String, int>{};
     await for (final line in lines) {
       if (!line.startsWith('data:')) continue;
       final data = line.substring(5).trim();
@@ -156,7 +157,7 @@ Stream<AiCompletionEvent> aiAgentStream({
         yield const AiStreamDone();
         break;
       }
-      for (final event in _parseStreamPayload(data)) {
+      for (final event in _parseStreamPayload(data, implicitIndices)) {
         if (event is AiCompletionFinished) {
           sawFinish = true;
         }
@@ -294,7 +295,16 @@ AiCompletionResult _parseCompletion(String responseText) {
   );
 }
 
-List<AiCompletionEvent> _parseStreamPayload(String data) {
+String? _thoughtSignature(Map<String, Object?>? call) {
+  final extra = _stringMap(call?['extra_content']);
+  final google = _stringMap(extra?['google']);
+  return _stringValue(google?['thought_signature']);
+}
+
+List<AiCompletionEvent> _parseStreamPayload(
+  String data,
+  Map<String, int> implicitIndices,
+) {
   final root = _decodeRoot(data);
   _throwEmbeddedError(root);
   final choices = root['choices'];
@@ -321,15 +331,31 @@ List<AiCompletionEvent> _parseStreamPayload(String data) {
     for (final rawCall in rawToolCalls) {
       final call = _stringMap(rawCall);
       if (call == null) continue;
-      final index = call['index'];
-      if (index is! int) continue;
+      final id = _stringValue(call['id']);
       final function = _stringMap(call['function']);
+      final rawIndex = call['index'];
+      final int index;
+      // Gemini 的流式响应可能只给调用 id。负数仅在本地分组，避免与标准下标碰撞。
+      if (rawIndex == null && id != null && id.isNotEmpty) {
+        index = implicitIndices.putIfAbsent(
+          id,
+          () => -1 - implicitIndices.length,
+        );
+      } else if (rawIndex is int && rawIndex >= 0) {
+        index = rawIndex;
+      } else {
+        continue;
+      }
+      final arguments = function?['arguments'];
       events.add(
         AiToolCallDelta(
           index: index,
-          id: _stringValue(call['id']),
+          id: id,
+          thoughtSignature: _thoughtSignature(call),
           name: _stringValue(function?['name']),
-          arguments: _stringValue(function?['arguments']),
+          arguments: arguments is Map
+              ? jsonEncode(arguments)
+              : _stringValue(arguments),
         ),
       );
     }
@@ -377,7 +403,12 @@ List<AiNativeToolCall> _parseToolCalls(Object? value) {
         : null;
     if (id == null || id.isEmpty || name == null || name.isEmpty) continue;
     calls.add(
-      AiNativeToolCall(id: id, name: name, arguments: arguments ?? '{}'),
+      AiNativeToolCall(
+        id: id,
+        name: name,
+        arguments: arguments ?? '{}',
+        thoughtSignature: _thoughtSignature(call),
+      ),
     );
   }
   return calls;

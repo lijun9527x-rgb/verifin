@@ -3304,6 +3304,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiDetectCapabilities => '检测能力';
 
   @override
+  String get aiProbeCompletion => '1/3 · 普通对话';
+
+  @override
+  String get aiProbeStream => '2/3 · 流式输出';
+
+  @override
+  String get aiProbeTools => '3/3 · 工具调用';
+
+  @override
   String get aiDetectingCapabilities => '正在检测连接、流式输出与 Tool Calls…';
 
   @override

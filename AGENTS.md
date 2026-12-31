@@ -152,6 +152,7 @@ third_party/                  # 本地 vendor 源码（jdenticon_dart、liquid_g
 
 ### AI 与 Android
 
+- Gemini 工具调用可能省略流式下标。按同轮调用 ID 合并，签名只在该轮请求中回传。
 - 单笔截图记账只产 EntryDetailPage 草稿。资产原图仅用于本次请求，模型返回的序号和金额必须校验。用户勾选并确认后，余额与当月快照通过 reconcileAssets 原子写入，不生成收支。查询工具保持只读。
 - AI 查询工具输入 `AiToolContext` 快照，保持只读纯函数，不访问 Controller。新增工具要在 `buildAiQueryTools()` 注册，覆盖正常与非法参数测试，并同步 `docs/dev/ai-tools.md`。
 - 新增原生能力放入 `platform_bridge.dart` 已有领域 Bridge，统一由单一 MethodChannel 处理器分发，不另挂互相覆盖的 handler。

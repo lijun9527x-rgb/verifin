@@ -30,12 +30,14 @@ class AiToolCallDelta extends AiCompletionEvent {
     this.id,
     this.name,
     this.arguments,
+    this.thoughtSignature,
   });
 
   final int index;
   final String? id;
   final String? name;
   final String? arguments;
+  final String? thoughtSignature;
 }
 
 class AiCompletionFinished extends AiCompletionEvent {

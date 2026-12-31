@@ -6086,6 +6086,24 @@ abstract class AppLocalizations {
   /// **'检测能力'**
   String get aiDetectCapabilities;
 
+  /// No description provided for @aiProbeCompletion.
+  ///
+  /// In zh, this message translates to:
+  /// **'1/3 · 普通对话'**
+  String get aiProbeCompletion;
+
+  /// No description provided for @aiProbeStream.
+  ///
+  /// In zh, this message translates to:
+  /// **'2/3 · 流式输出'**
+  String get aiProbeStream;
+
+  /// No description provided for @aiProbeTools.
+  ///
+  /// In zh, this message translates to:
+  /// **'3/3 · 工具调用'**
+  String get aiProbeTools;
+
   /// No description provided for @aiDetectingCapabilities.
   ///
   /// In zh, this message translates to:
