@@ -199,10 +199,11 @@ class AiProviderPreset {
 
 ### 6.1 内置渠道
 
-“自定义 OpenAI 兼容”作为常驻兜底入口，不计入 8 个预设。以下组合已确认：
+“自定义 OpenAI 兼容”作为常驻兜底入口，不计入 9 个预设。以下组合已确认：
 
 | ID | 显示名 | 分组 | Base URL | 模型列表 | 探测事实 |
 |---|---|---|---|---|---|
+| `gemini` | Google Gemini | 国际官方 | `https://generativelanguage.googleapis.com/v1beta/openai` | `/v1beta/openai/models` | 内置星形图标，默认 gemini-3.1-flash-lite |
 | `openai` | OpenAI | 国际官方 | `https://api.openai.com/v1` | `+ /models` | 标准 OpenAI 接口 |
 | `deepseek` | DeepSeek | 国内官方 | `https://api.deepseek.com/v1` | `+ /models` | 无效 Key 返回 401；官方文档为 `GET /models` |
 | `volcengine-ark` | 火山方舟 | 国内官方 | `https://ark.cn-beijing.volces.com/api/v3` | `+ /models` | 无效 Key 返回 401 |
@@ -503,7 +504,7 @@ assets/ai_providers/
 
 ### 9.3 素材来源
 
-当前 8 个预设使用 `openai`、`deepseek`、`huoshan`、`kimi`、`zhipu`、
+除 Gemini 外的 8 个预设使用 `openai`、`deepseek`、`huoshan`、`kimi`、`zhipu`、
 `qianwenai`、`openrouter`、`ollama` 素材，均从 cc-switch 的
 `src/icons/extracted/` 提取，并在 `assets/ai_providers/NOTICE.md` 记录源文件与
 上游项目。

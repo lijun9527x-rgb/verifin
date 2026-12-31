@@ -90,6 +90,11 @@ Future<void> main() async {
     await screen('08-restart', ['Assets', '资产']);
     await screen('09-assets', ['Monthly asset comparison', '月度资产对照']);
     await screen('10-persisted', saved, tap: false);
+    await adb(['shell', 'am', 'force-stop', app]);
+    await launch();
+    await screen('11-ai-entry', ['AI']);
+    await screen('12-ai-chat', ['Configure AI', '去配置 AI']);
+    await screen('13-ai-settings', ['AI settings', 'AI 设置'], tap: false);
   } catch (error) {
     stderr.writeln(error);
     exitCode = 1;

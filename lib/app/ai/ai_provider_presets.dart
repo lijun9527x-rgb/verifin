@@ -42,7 +42,7 @@ class AiProviderPreset {
 
 const String customAiProviderId = 'custom';
 
-/// 第一版只内置 8 个核心渠道；自定义渠道作为常驻兜底入口。
+/// 第一版只内置 9 个核心渠道；自定义渠道作为常驻兜底入口。
 const List<AiProviderPreset> aiProviderPresets = <AiProviderPreset>[
   AiProviderPreset(
     id: 'deepseek',
@@ -93,6 +93,16 @@ const List<AiProviderPreset> aiProviderPresets = <AiProviderPreset>[
     ],
   ),
   AiProviderPreset(
+    id: 'gemini',
+    brandName: 'Google Gemini',
+    group: AiProviderGroup.globalOfficial,
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+    modelListUrl:
+        'https://generativelanguage.googleapis.com/v1beta/openai/models',
+    iconAsset: null,
+    searchTerms: ['谷歌', 'google', 'gemini'],
+  ),
+  AiProviderPreset(
     id: 'openai',
     brandName: 'OpenAI',
     group: AiProviderGroup.globalOfficial,
@@ -134,7 +144,7 @@ const AiProviderPreset customAiProviderPreset = AiProviderPreset(
   ],
 );
 
-/// 设置页与选择器共用的完整渠道列表（8 个预设 + 自定义）。
+/// 设置页与选择器共用的完整渠道列表（9 个预设 + 自定义）。
 const List<AiProviderPreset> aiProviderChoices = <AiProviderPreset>[
   ...aiProviderPresets,
   customAiProviderPreset,

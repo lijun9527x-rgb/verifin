@@ -27,7 +27,7 @@
 
 导航触发 PageView 跨页动画时，Shell 只认最终目的地，不得用 `onPageChanged` 途经的中间页覆盖导航状态；用户直接左右滑动 PageView 时才逐页同步。否则跨页动画会被中间页重启，看起来像选中态从原 Tab 重新出发。
 
-新增或替换导航样式的硬约束：样式只声明几何事实（`extendBody`、`occupiedHeight`、`listBottomGap`，避让高度由 `contentBottomPadding` 统一推导）与选中动效时长，并实现一个只吃纯数据 `spec` 的 `buildBar`（不接触 Controller/KV/Navigator，样式选择页预览因此复用同一实现）。四个根目的地、切页状态机、返回键与小组件路由在所有样式下完全一致；选中态取 `colorScheme.primary`；尊重系统安全区下限；用 `Semantics(selected:)` 上报选中态；每个样式产出 `<前缀>_bottom_nav` / `<前缀>_nav_bar` / `<前缀>_nav_item_<下标>` 稳定 key；切页动画被用户交互打断时按页面实际落点对齐底栏。新增样式须同时加 `NavigationStylePreference` 枚举值与注册项（测试断言两者一一对应），并通过契约测试：非玻璃样式不出现玻璃组件或模糊、玻璃样式覆盖无着色器降级、360dp 与 393×852 不溢出、避让值与实际占用高度自洽、切换样式后当前 Tab 与 `PageController` 状态不丢、记账按钮在任一样式下不与导航栏重叠且仍只在首页显示。
+新增或替换导航样式的硬约束：样式只声明几何事实（`extendBody`、`occupiedHeight`、`listBottomGap`，避让高度由 `contentBottomPadding` 统一推导）与选中动效时长，并实现一个只吃纯数据 `spec` 的 `buildBar`（不接触 Controller/KV/Navigator，样式选择页预览因此复用同一实现）。四个根目的地、中间的 AI 独立入口、切页状态机、返回键与小组件路由在所有样式下完全一致；选中态取 `colorScheme.primary`；尊重系统安全区下限；用 `Semantics(selected:)` 上报选中态；每个样式产出 `<前缀>_bottom_nav` / `<前缀>_nav_bar` / `<前缀>_nav_item_<下标>` 稳定 key；切页动画被用户交互打断时按页面实际落点对齐底栏。新增样式须同时加 `NavigationStylePreference` 枚举值与注册项（测试断言两者一一对应），并通过契约测试：非玻璃样式不出现玻璃组件或模糊、玻璃样式覆盖无着色器降级、360dp 与 393×852 不溢出、避让值与实际占用高度自洽、切换样式后当前 Tab 与 `PageController` 状态不丢、记账按钮在任一样式下不与导航栏重叠且仍只在首页显示。
 
 ## 顶部 Header 与页面骨架
 **副标题放什么**：`subtitle` 只承载与标题互补的上下文——账本名、账户名/类型、日期或统计区间。要带「单位：x」时必须经 `currencyUnitSubtitle(l10n, prefix, code)` 拼接，不要在调用点手写 `'$prefix · 单位：¥'`。该 helper 在隐藏单位时只返回前缀；没有前缀时返回 `null`，`subtitle` 为 `null` 时整行不渲染，所以直接把返回值交过去即可，不要传空串、也不要留下只剩「·」的残句。完整口径（含卡片角标、AI 结果卡与豁免清单）见 [设计与交互规范](design-system.md) 的「货币单位的显示口径」。

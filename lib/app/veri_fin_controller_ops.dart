@@ -263,6 +263,12 @@ mixin _ControllerOps on ChangeNotifier, _ControllerState {
       balanceByAccountId: <String, double>{
         for (final account in accounts) account.id: accountBalance(account),
       },
+      monthlyAssetTotals: Map.unmodifiable({
+        for (final month in _assetSnapshots)
+          if (month.bookId == bookId &&
+              month.baseCurrencyCode == book.baseCurrencyCode)
+            month.month.toIso8601String().substring(0, 7): month.totalInBase,
+      }),
       budget: AiBudgetSnapshot(
         cycleStartDay: startDay,
         monthlyBudgetByMonth: monthlyBudgetByMonth,

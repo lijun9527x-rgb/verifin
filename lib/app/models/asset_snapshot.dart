@@ -68,6 +68,8 @@ class AssetMonthSnapshot {
     required this.recordedAt,
     required this.baseCurrencyCode,
     required List<AssetHoldingSnapshot> holdings,
+    this.reconciliations = const [],
+    this.undoState,
   }) : month = DateTime(month.year, month.month),
        holdings = List.unmodifiable(holdings);
 
@@ -76,6 +78,8 @@ class AssetMonthSnapshot {
   final DateTime recordedAt;
   final String baseCurrencyCode;
   final List<AssetHoldingSnapshot> holdings;
+  final List<Map<String, dynamic>> reconciliations;
+  final Map<String, dynamic>? undoState;
 
   String get id => '$bookId:${month.year}-${month.month}';
 
@@ -89,6 +93,8 @@ class AssetMonthSnapshot {
     'month': month.toIso8601String(),
     'recordedAt': recordedAt.toIso8601String(),
     'baseCurrencyCode': baseCurrencyCode,
+    if (reconciliations.isNotEmpty) 'reconciliations': reconciliations,
+    if (undoState != null) 'undoState': undoState,
     'holdings': holdings.map((h) => h.toJson()).toList(),
   };
 
@@ -110,6 +116,10 @@ class AssetMonthSnapshot {
       recordedAt: DateTime.parse(json['recordedAt'] as String),
       baseCurrencyCode: json['baseCurrencyCode'] as String,
       holdings: holdings,
+      reconciliations: (json['reconciliations'] as List? ?? [])
+          .whereType<Map<String, dynamic>>()
+          .toList(),
+      undoState: json['undoState'] as Map<String, dynamic>?,
     );
   }
 }

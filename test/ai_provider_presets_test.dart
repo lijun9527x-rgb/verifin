@@ -2,9 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:verifin/app/ai/ai_provider_presets.dart';
 
 void main() {
-  test('核心渠道固定为八个，自定义不计入其中', () {
-    expect(aiProviderPresets, hasLength(8));
-    expect(aiProviderChoices, hasLength(9));
+  test('核心渠道固定为九个，自定义不计入其中', () {
+    expect(aiProviderPresets, hasLength(9));
+    expect(aiProviderChoices, hasLength(10));
     expect(
       aiProviderPresets.map((preset) => preset.id),
       isNot(contains('custom')),
@@ -19,7 +19,14 @@ void main() {
       expect(preset.id.trim(), isNotEmpty);
       expect(Uri.tryParse(preset.baseUrl), isNotNull, reason: preset.id);
       expect(preset.baseUrl, isNot(endsWith('/chat/completions')));
-      expect(preset.iconAsset, isNotNull, reason: preset.id);
+      if (preset.id == 'gemini') {
+        expect(
+          preset.modelListUrl,
+          'https://generativelanguage.googleapis.com/v1beta/openai/models',
+        );
+      } else {
+        expect(preset.iconAsset, isNotNull, reason: preset.id);
+      }
     }
   });
 

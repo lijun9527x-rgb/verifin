@@ -16,6 +16,15 @@ class InMemoryLedgerRepository implements LedgerRepository {
     _assetSnapshots = List.of(snapshots);
   }
 
+  @override
+  Future<void> reconcileAssets(
+    List<Account> accounts,
+    List<AssetMonthSnapshot> snapshots,
+  ) async {
+    _accounts = List.of(accounts);
+    _assetSnapshots = List.of(snapshots);
+  }
+
   List<LedgerEntry> _entries = <LedgerEntry>[];
   List<LedgerBook> _books = <LedgerBook>[];
   List<Account> _accounts = <Account>[];

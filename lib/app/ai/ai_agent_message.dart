@@ -41,6 +41,25 @@ sealed class AiAgentMessage {
   Map<String, Object?> toJson();
 }
 
+/// 仅用于单次视觉请求，不能写入会话历史。
+class AiImageMessage extends AiAgentMessage {
+  const AiImageMessage(this.text, this.urls) : super(AiMessageRole.user);
+  final String text;
+  final List<String> urls;
+  @override
+  Map<String, Object?> toJson() => {
+    'role': 'user',
+    'content': [
+      {'type': 'text', 'text': text},
+      for (final url in urls)
+        {
+          'type': 'image_url',
+          'image_url': {'url': url},
+        },
+    ],
+  };
+}
+
 class AiTextMessage extends AiAgentMessage {
   const AiTextMessage({required AiMessageRole role, required this.content})
     : assert(role != AiMessageRole.tool),

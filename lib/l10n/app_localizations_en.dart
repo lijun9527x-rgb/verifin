@@ -3593,14 +3593,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenshotEntryButton => 'Scan a screenshot';
 
   @override
-  String get screenshotEntryUnsupported =>
-      'Image text recognition is not supported on this device';
-
-  @override
-  String get screenshotEntryNoText =>
-      'No text was recognized in the image — try a clearer screenshot';
-
-  @override
   String get captureEntryRecognizing => 'Reading the bill…';
 
   @override
@@ -5140,6 +5132,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assetViewAccount => 'By account';
+
+  @override
+  String get snapshotAiImport => 'Update assets';
+
+  @override
+  String get snapshotAiReview => 'Review this month’s assets';
+
+  @override
+  String get snapshotAiPrivacy =>
+      'Send original images to your AI provider? Asset reconciliation also sends asset names, platforms and currencies from this book.';
+
+  @override
+  String get snapshotAiSend => 'Send images';
+
+  @override
+  String get snapshotAiReading => 'Reading balances…';
+
+  @override
+  String get snapshotAiEmpty =>
+      'No clear balance found. Check the images and currencies.';
+
+  @override
+  String get snapshotAiNote =>
+      'Update balances and this month’s snapshot without recording income or expenses. Select unmatched assets to create them.';
+
+  @override
+  String get snapshotAiApply => 'Confirm update';
+
+  @override
+  String get snapshotAiError =>
+      'Could not complete this action. Check images, model and book changes.';
+
+  @override
+  String get snapshotAiNew => 'New ungrouped asset';
+
+  @override
+  String get snapshotAiUndo => 'Undo last update';
+
+  @override
+  String get snapshotAiHistory => 'Asset update history';
+
+  @override
+  String get snapshotAiDone => 'Balances and monthly snapshot updated';
+
+  @override
+  String get snapshotAiReverted => 'Asset update undone';
+
+  @override
+  String get snapshotAiNoBase => 'Enter the missing base currency amount';
+
+  @override
+  String get snapshotAiPick => 'Choose asset screenshots';
+
+  @override
+  String get snapshotAiLimit => 'Up to 6 PNG, JPEG or WebP images, 12 MB total';
+
+  @override
+  String get snapshotAiAi => 'AI';
+
+  @override
+  String get snapshotAiModel => 'Google Gemini vision and text';
+
+  @override
+  String get snapshotAiBook => 'Select the active book to update assets';
+
+  @override
+  String get snapshotAiNoHistory => 'No AI asset updates yet';
+
+  @override
+  String get snapshotAiUndoHint =>
+      'Restore the previous balances and snapshot? Unused assets created by this update will be removed.';
 
   @override
   String get assetSnapshotEdit => 'Reconcile balances';

@@ -176,7 +176,9 @@ class _LocalizedTestAppState extends State<_LocalizedTestApp> {
 /// 触发 "would not hit test on the specified widget" 警告（虽然点击位置仍落在条目
 /// 点击区，功能是对的）。
 Offset rootTabCenter(WidgetTester tester, int index) {
-  return tester.getCenter(find.byKey(ValueKey<String>('main_nav_item_$index')));
+  // 逻辑根页面仍为四个，AI 操作占据视觉上的第三格。
+  final slot = index < 2 ? index : index + 1;
+  return tester.getCenter(find.byKey(ValueKey<String>('main_nav_item_$slot')));
 }
 
 Future<void> tapBottomTab(WidgetTester tester, int index) async {

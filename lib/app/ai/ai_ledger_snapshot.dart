@@ -59,6 +59,7 @@ class AiLedgerSnapshot {
     required Iterable<Tag> tags,
     required Iterable<ExchangeRate> exchangeRates,
     required Map<String, double> balanceByAccountId,
+    this.monthlyAssetTotals = const {},
     this.budget,
   }) : entries = List<LedgerEntry>.unmodifiable(
          entries.toList(growable: false)..sort((a, b) {
@@ -96,6 +97,7 @@ class AiLedgerSnapshot {
   final List<ExchangeRate> exchangeRates;
   final Map<String, double> balanceByAccountId;
   final AiBudgetSnapshot? budget;
+  final Map<String, double?> monthlyAssetTotals;
   final Map<String, Account> _accountsById;
   final Map<String, Category> _categoriesById;
   final Map<String, Tag> _tagsById;

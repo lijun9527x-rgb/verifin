@@ -198,7 +198,7 @@ class _AiEntrySheetState extends State<_AiEntrySheet> {
             ),
           ),
           const SizedBox(height: 6),
-          // 截图识账：选一张账单截图本地 OCR 后交 AI 解析（也支持从其他 App
+          // 截图识账：选一张账单截图确认后交 AI 解析（也支持从其他 App
           // 直接把截图「分享」给 Veri Fin）。弹层先关，由入口方接力跑识别流程。
           SizedBox(
             width: double.infinity,

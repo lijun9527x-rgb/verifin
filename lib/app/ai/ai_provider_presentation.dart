@@ -27,6 +27,7 @@ String aiProviderDescription(
   'kimi' => l10n.aiProviderDescKimi,
   'zhipu-glm' => l10n.aiProviderDescZhipu,
   'dashscope' => l10n.aiProviderDescDashscope,
+  'gemini' => l10n.snapshotAiModel,
   'openai' => l10n.aiProviderDescOpenai,
   'openrouter' => l10n.aiProviderDescOpenrouter,
   'ollama' => l10n.aiProviderDescOllama,

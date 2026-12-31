@@ -187,7 +187,9 @@ class _AiSettingsPageState extends State<AiSettingsPage> {
       _providerId = provider.id;
       _baseUrlController.text = provider.baseUrl;
       _apiKeyController.clear();
-      _modelController.clear();
+      _modelController.text = provider.id == 'gemini'
+          ? 'gemini-3.1-flash-lite'
+          : '';
       _modelListUrlController.clear();
       _toolCallMode = AiToolCallMode.auto;
       _toolModeController.text = _toolModeLabel(AiToolCallMode.auto);

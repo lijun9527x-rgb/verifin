@@ -8,7 +8,11 @@ import '../app/ai/ai_entry_parser.dart';
 import '../app/feedback.dart';
 import '../app/models.dart';
 import '../app/platform_bridge.dart';
-import '../app/screenshot_recognizer.dart';
+import 'package:image_picker/image_picker.dart';
+import '../app/ai/ai_snapshot.dart';
+import '../app/image_picker_cleanup_io.dart';
+import '../app/common_widgets.dart';
+import 'ai_asset_review.dart';
 import '../app/veri_fin_controller.dart';
 import '../app/veri_fin_scope.dart';
 import '../l10n/app_localizations.dart';
@@ -100,63 +104,104 @@ Future<void> startSharedCaptureEntry(BuildContext context) async {
   await startCapturedTextEntry(context, text);
 }
 
-/// 截图识账：分享进来的图片字节（[sharedImageBytes]）或 App 内从相册选图，
-/// 本地 OCR 出文本后交 AI 解析成草稿，push 记账页确认。图片识别完即弃、不留存。
+Future<List<Uint8List>> pickAiImages(
+  BuildContext context, {
+  bool multiple = true,
+}) async {
+  final picker = ImagePicker();
+  final picked = <XFile>[];
+  final l10n = AppLocalizations.of(context);
+  try {
+    if (multiple) {
+      picked.addAll(await picker.pickMultiImage(limit: maxImages));
+    } else {
+      final file = await picker.pickImage(source: ImageSource.gallery);
+      if (file != null) picked.add(file);
+    }
+    final images = <Uint8List>[];
+    var size = 0;
+    for (final file in picked) {
+      size += await file.length();
+      if (size > maxImageBytes || picked.length > maxImages) {
+        throw const FormatException();
+      }
+      images.add(await file.readAsBytes());
+    }
+    return images;
+  } catch (_) {
+    if (context.mounted) {
+      VeriFinScope.of(
+        context,
+      ).logger?.warning('Image picker failed', source: 'ai');
+      await VeriFeedbackHost.of(
+        context,
+      ).showMessage(message: l10n.snapshotAiLimit);
+    }
+    return [];
+  } finally {
+    for (final file in picked) {
+      await discardImagePickerCopy(file);
+    }
+  }
+}
+
 Future<void> startScreenshotEntry(
   BuildContext context, {
   Uint8List? sharedImageBytes,
 }) async {
-  final l10n = AppLocalizations.of(context);
-  if (!screenshotRecognitionSupported) {
-    unawaited(
-      VeriFeedbackHost.of(context).showMessage(
-        message: l10n.screenshotEntryUnsupported,
-        tone: VeriFeedbackTone.warning,
-        duration: VeriFeedbackDuration.long,
+  if (!await ensureAiConfigured(context) || !context.mounted) return;
+  final c = VeriFinScope.of(context);
+  final l = AppLocalizations.of(context);
+  final book = c.activeBook.id;
+  final images = sharedImageBytes == null
+      ? await pickAiImages(context, multiple: false)
+      : [sharedImageBytes];
+  if (images.isEmpty || !context.mounted || book != c.activeBook.id) return;
+  if (sharedImageBytes != null) {
+    final asset = await showDialog<bool>(
+      context: context,
+      builder: (d) => SimpleDialog(
+        title: Text(l.screenshotEntryButton),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(d, true),
+            child: Text(l.snapshotAiImport),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(d, false),
+            child: Text(l.screenshotEntryButton),
+          ),
+        ],
       ),
     );
-    return;
-  }
-  if (!await ensureAiConfigured(context) || !context.mounted) {
-    return;
-  }
-  final controller = VeriFinScope.of(context);
-
-  String? imagePath;
-  if (sharedImageBytes == null) {
-    try {
-      imagePath = await pickScreenshotPath();
-    } catch (_) {
-      // 选择器不可用（测试宿主/异常）按取消处理。
-      imagePath = null;
-    }
-    if (imagePath == null || !context.mounted) {
+    if (asset == null || !context.mounted) return;
+    if (asset) {
+      await reviewAssetImages(context, images, l.snapshotAiImport);
       return;
     }
   }
-
-  AiEntryDraft? draft;
-  try {
-    draft = await _runCaptureParse(context, () async {
-      final ocrText = sharedImageBytes != null
-          ? await recognizeTextFromBytes(sharedImageBytes)
-          : await recognizeTextFromPath(imagePath!);
-      if (ocrText.trim().isEmpty) {
-        throw _CaptureNoTextException();
-      }
-      return requestCapturedEntryDraft(
-        settings: controller.aiSettings,
-        capturedText: ocrText,
-        context: buildAiEntryContext(controller),
-      );
-    });
-  } finally {
-    await discardPickedScreenshot(imagePath);
-  }
-  if (draft == null || !context.mounted) {
+  if (!await showConfirmDialog(
+        context,
+        title: l.snapshotAiSend,
+        message: l.snapshotAiPrivacy,
+      ) ||
+      !context.mounted ||
+      book != c.activeBook.id) {
     return;
   }
-  await _confirmDraft(context, controller, draft);
+  final data = buildAiEntryContext(c);
+  final draft = await runCaptureParse(context, () async {
+    final reply = await readAiImages(
+      c.aiSettings,
+      images,
+      buildCapturedEntryPrompt(data),
+      '识别截图中的单笔交易。',
+    );
+    return parseAiEntryDraft(reply, data);
+  }, fallbackError: l.snapshotAiLimit);
+  if (draft != null && context.mounted && book == c.activeBook.id) {
+    await _confirmDraft(context, c, draft);
+  }
 }
 
 /// 外部采集文本记账：分享的账单文本或自动化意图送入的原文，AI 解析成草稿确认。
@@ -165,7 +210,7 @@ Future<void> startCapturedTextEntry(BuildContext context, String text) async {
     return;
   }
   final controller = VeriFinScope.of(context);
-  final draft = await _runCaptureParse(context, () {
+  final draft = await runCaptureParse(context, () {
     return requestCapturedEntryDraft(
       settings: controller.aiSettings,
       capturedText: text,
@@ -195,14 +240,13 @@ Future<void> _confirmDraft(
   );
 }
 
-/// 内部信号：图片里没识别到任何文字（与「识别到文字但不是交易」区分提示）。
-class _CaptureNoTextException implements Exception {}
-
 /// 带模态加载态执行「识别 + 解析」，失败弹本地化错误提示，成功返回草稿。
-Future<AiEntryDraft?> _runCaptureParse(
+Future<T?> runCaptureParse<T>(
   BuildContext context,
-  Future<AiEntryDraft> Function() task,
-) async {
+  Future<T> Function() task, {
+  String? progress,
+  String? fallbackError,
+}) async {
   final l10n = AppLocalizations.of(context);
   final rootNavigator = Navigator.of(context, rootNavigator: true);
   // 识别中禁止返回/点穿，避免用户在等待中重复触发。进度弹窗随后由 rootNavigator.pop
@@ -222,7 +266,7 @@ Future<AiEntryDraft?> _runCaptureParse(
                 child: CircularProgressIndicator(strokeWidth: 2.5),
               ),
               const SizedBox(width: 16),
-              Expanded(child: Text(l10n.captureEntryRecognizing)),
+              Expanded(child: Text(progress ?? l10n.captureEntryRecognizing)),
             ],
           ),
         ),
@@ -230,12 +274,10 @@ Future<AiEntryDraft?> _runCaptureParse(
     ),
   );
 
-  AiEntryDraft? draft;
+  T? draft;
   String? errorText;
   try {
     draft = await task();
-  } on _CaptureNoTextException {
-    errorText = l10n.screenshotEntryNoText;
   } on AiEntryException catch (error) {
     errorText = switch (error.error) {
       AiEntryError.emptyResult => l10n.aiEntryNoResult,
@@ -243,10 +285,15 @@ Future<AiEntryDraft?> _runCaptureParse(
     };
   } on AiException catch (error) {
     errorText = aiErrorMessage(l10n, error);
-  } on UnsupportedError {
-    errorText = l10n.screenshotEntryUnsupported;
+  } on FormatException {
+    errorText = l10n.snapshotAiLimit;
   } catch (error) {
-    errorText = '$error';
+    if (context.mounted) {
+      VeriFinScope.of(
+        context,
+      ).logger?.warning('Capture failed', source: 'capture');
+    }
+    errorText = fallbackError ?? '$error';
   } finally {
     rootNavigator.pop();
   }

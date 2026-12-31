@@ -6,27 +6,27 @@ Veri Fin 本体不监听任何通知或屏幕：不注册 `NotificationListenerS
 
 ## 路线 A · 截图识别
 
-- 入口：系统分享 `image/*`；App 内 AI 记账弹层的「截图识账」（相册选图）。
-- 管线：本地 OCR（`google_mlkit_text_recognition`，中文模型，端上离线）→ 文本 → AI 解析（复用 AI 记账管线，`requestCapturedEntryDraft`，含无数字短路与文本截断）→ 草稿 → `EntryDetailPage` 确认。
-- 分享进来的图片不落库不留存；用户勾选「保存为附件」才随交易存 `attachments` 表。
+- 底栏 AI 支持多图更新资产。AI 记账弹层保留单笔交易识别。分享图片后先选用途。
+- 用户确认发送后，原图作为 image_url 发送到兼容视觉模型。PNG、JPEG、WebP 合计最多 12 MB，最多 6 张。
+- 截图不写入账本、日志或聊天历史。
 - App 内相册选图、拍照附件与头像读取完成后立即删除 `image_picker` 在应用缓存里的副本；
-  用户相册原文件不变。OCR 或解析失败同样在 `finally` 中清理。
+  相册原图不变，失败也会清理应用缓存副本。
 - 其他 App 分享的 `content://` 图片由原生层分块读取并累计大小，超过 25 MB 立即停止，不做全量 `readBytes()` 后再检查。
-- 条件导入两件套 `screenshot_recognizer_io.dart`（ML Kit）+ stub（测试宿主 `recognitionSupported=false`）。
+
 
 ## 路线 B · 外部意图接口
 
 - 显式导出的 Intent：Action `top.talyra42.verifin.action.CAPTURE_TEXT`，Extra `text`，目标 `ShareReceiverActivity`；Tasker、MacroDroid 等自动化工具用它送入账单原文，解析交给用户配置的 AI。用户文档见 [automation.md](../product/automation.md)。
 - 安全边界：文本输入长度限制、简单频率限制；收到后只产草稿弹确认，绝不静默落账。
 - 应用锁启用时，分享/采集与小组件路由入口先等待锁屏解除，再消费原生队列中的内容；
-  锁屏期间不发起 OCR、AI 请求或切换账本。
+  锁屏期间不发起 AI 请求或切换账本。
 
 ## 共同约定
 
 - **AI 为硬门槛**：两条路线都依赖 `AiSettings`，未配置时入口引导去 AI 设置页；主推本地 Ollama/LM Studio（文本不出设备）。
-- 图像默认走「本地 OCR → 文本 → 现有 AI 文本管线」，不直接把图片发给模型。
+- 图片请求使用独立多模态消息。纯文本分享继续走文本解析。
 - **无新增数据表**：草稿当场确认或放弃，不落库；新增偏好仅为设备本地 KV，不进备份。
-- **隐私红线**：App 本体零监听；截图原图不上传；只把识别文本发往用户自配端点。
+- 资产变更由用户核对确认后保存。AI 不直接操作数据库。
 
 ## 明确不做
 
@@ -40,7 +40,7 @@ Veri Fin 本体不监听任何通知或屏幕：不注册 `NotificationListenerS
 
 ## 实现落点
 
-- `lib/app/screenshot_recognizer_*.dart`：OCR 两件套；
+- `lib/app/ai/ai_snapshot.dart` 校验视觉模型的响应，`lib/pages/ai_asset_review.dart` 展示资产核对页。
 - `lib/app/ai/ai_entry_parser.dart`：`buildCapturedEntryPrompt` / `requestCapturedEntryDraft`；
 - `lib/pages/capture_entry.dart`：识别流程；
 - 原生 `ShareReceiverActivity` + MainActivity 采集桥接；`consumeCaptureImage` / `consumeCaptureText` 拉取（仿快速记账 intent 模式，保持单实例）。
@@ -49,5 +49,5 @@ Veri Fin 本体不监听任何通知或屏幕：不注册 `NotificationListenerS
 
 - 微信/支付宝/银行 App/云闪付真实账单截图各若干张，金额与收支方向必须准（分类允许用户改）；分享入口冷启动、已运行、连续分享多张均可用；识别失败有兜底草稿。
 - 自动化 Intent 冷启动（App 未运行）与运行中都能正确弹出确认页。
-- 纯风景图（无文字）提示「没识别到文字」；聊天/网页图（有文字非交易）提示「未识别到交易」；无数字文本不白调 AI；AI 报错/超时弹本地化错误提示——全部不崩、不落账。
-- OCR 依赖 ML Kit，release 的 R8 行为与 debug 不同，须用 CI release APK 真机验收。
+- 识别失败或无余额时不写账。
+- 用 CI 包复验分享、选图和取消发送。

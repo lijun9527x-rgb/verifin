@@ -71,3 +71,5 @@
 
 **时间窗参数 `range` 预设**：`thisMonth` / `lastMonth` / `thisYear` / `lastYear` / `last7Days` / `last30Days` / `last3Months` / `last6Months` / `last12Months` / `all`；或用 `start`+`end`（`YYYY-MM-DD`）指定显式区间。
 
+
+accountsOverview 的 snapshots 参数为 true 时返回当前账本最近 12 份保存的月度资产总额及相邻记录差额，缺失估值显示为 —。差额不能用作消费额。资产识图在独立确认流程中处理，查询工具不提供写入接口。

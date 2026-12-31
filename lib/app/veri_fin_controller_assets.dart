@@ -25,6 +25,7 @@ extension AssetSnapshotOperations on VeriFinController {
       month: month,
       recordedAt: now,
       baseCurrencyCode: activeBook.baseCurrencyCode,
+      reconciliations: template?.reconciliations ?? const [],
       holdings: seed.map((holding) {
         final balance = normalizeCurrencyAmount(
           balances[holding.accountId] ?? holding.balance,

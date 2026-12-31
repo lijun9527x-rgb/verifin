@@ -93,7 +93,7 @@ void main() {
     controller.detach(position);
     try {
       navigation.spec.onSelect!(1);
-      navigation.spec.onSelect!(2);
+      navigation.spec.onSelect!(3);
     } finally {
       controller.attach(position);
     }
@@ -105,7 +105,7 @@ void main() {
           .widget<VeriRootNavigationHost>(find.byType(VeriRootNavigationHost))
           .spec
           .currentIndex,
-      2,
+      3,
     );
   });
 
@@ -159,7 +159,7 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpApp(tester);
 
-    // 第四个条目的中心：点「我的」。
+    // 第五个条目的中心：点「我的」。
     await tester.tapAt(rootTabCenter(tester, 3));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
@@ -292,7 +292,7 @@ void main() {
 
     expect(
       barIndex(),
-      controller.page!.round(),
+      [0, 1, 3, 4][controller.page!.round()],
       reason: '停稳后底栏下标必须与页面实际页码一致，否则会看不出自己在哪一页',
     );
 
@@ -341,7 +341,7 @@ void main() {
     );
     expect(
       barIndex(),
-      controller.page!.round(),
+      [0, 1, 3, 4][controller.page!.round()],
       reason: '动画被打断后底栏必须回到页面实际落点，否则会一直显示错误的 Tab',
     );
   });

@@ -17,7 +17,7 @@ class AiProviderLogo extends StatelessWidget {
     final asset = provider.iconAsset;
     final child = asset == null
         ? Icon(
-            Icons.hub_outlined,
+            provider.id == 'gemini' ? Icons.auto_awesome : Icons.hub_outlined,
             size: size * 0.55,
             color: theme.colorScheme.primary,
           )

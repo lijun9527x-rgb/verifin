@@ -6452,18 +6452,6 @@ abstract class AppLocalizations {
   /// **'截图识账'**
   String get screenshotEntryButton;
 
-  /// No description provided for @screenshotEntryUnsupported.
-  ///
-  /// In zh, this message translates to:
-  /// **'当前设备不支持图片文字识别'**
-  String get screenshotEntryUnsupported;
-
-  /// No description provided for @screenshotEntryNoText.
-  ///
-  /// In zh, this message translates to:
-  /// **'没有从图片里识别到文字，请换一张更清晰的截图'**
-  String get screenshotEntryNoText;
-
   /// No description provided for @captureEntryRecognizing.
   ///
   /// In zh, this message translates to:
@@ -8949,6 +8937,138 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'账户明细'**
   String get assetViewAccount;
+
+  /// No description provided for @snapshotAiImport.
+  ///
+  /// In zh, this message translates to:
+  /// **'更新资产'**
+  String get snapshotAiImport;
+
+  /// No description provided for @snapshotAiReview.
+  ///
+  /// In zh, this message translates to:
+  /// **'核对本月资产'**
+  String get snapshotAiReview;
+
+  /// No description provided for @snapshotAiPrivacy.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认将所选原图发给当前 AI 服务？资产核对还会发送本账本的资产名称、平台和币种。'**
+  String get snapshotAiPrivacy;
+
+  /// No description provided for @snapshotAiSend.
+  ///
+  /// In zh, this message translates to:
+  /// **'发送原图'**
+  String get snapshotAiSend;
+
+  /// No description provided for @snapshotAiReading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在识别余额…'**
+  String get snapshotAiReading;
+
+  /// No description provided for @snapshotAiEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有可匹配的余额，请检查图片及币种。'**
+  String get snapshotAiEmpty;
+
+  /// No description provided for @snapshotAiNote.
+  ///
+  /// In zh, this message translates to:
+  /// **'同步更新当前余额和本月快照，不计入收支。未匹配的资产需勾选才会新建。'**
+  String get snapshotAiNote;
+
+  /// No description provided for @snapshotAiApply.
+  ///
+  /// In zh, this message translates to:
+  /// **'确认更新'**
+  String get snapshotAiApply;
+
+  /// No description provided for @snapshotAiError.
+  ///
+  /// In zh, this message translates to:
+  /// **'操作未完成。请检查图片、模型或账本是否有变化。'**
+  String get snapshotAiError;
+
+  /// No description provided for @snapshotAiNew.
+  ///
+  /// In zh, this message translates to:
+  /// **'新增未分组资产'**
+  String get snapshotAiNew;
+
+  /// No description provided for @snapshotAiUndo.
+  ///
+  /// In zh, this message translates to:
+  /// **'撤销上次更新'**
+  String get snapshotAiUndo;
+
+  /// No description provided for @snapshotAiHistory.
+  ///
+  /// In zh, this message translates to:
+  /// **'资产更新记录'**
+  String get snapshotAiHistory;
+
+  /// No description provided for @snapshotAiDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'已同步余额和本月快照'**
+  String get snapshotAiDone;
+
+  /// No description provided for @snapshotAiReverted.
+  ///
+  /// In zh, this message translates to:
+  /// **'已撤销资产更新'**
+  String get snapshotAiReverted;
+
+  /// No description provided for @snapshotAiNoBase.
+  ///
+  /// In zh, this message translates to:
+  /// **'未识别折算额，请先填写本位币金额'**
+  String get snapshotAiNoBase;
+
+  /// No description provided for @snapshotAiPick.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择资产截图'**
+  String get snapshotAiPick;
+
+  /// No description provided for @snapshotAiLimit.
+  ///
+  /// In zh, this message translates to:
+  /// **'最多 6 张 PNG、JPEG 或 WebP，总计不超过 12 MB'**
+  String get snapshotAiLimit;
+
+  /// No description provided for @snapshotAiAi.
+  ///
+  /// In zh, this message translates to:
+  /// **'AI'**
+  String get snapshotAiAi;
+
+  /// No description provided for @snapshotAiModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'Google Gemini 图片与文字识别'**
+  String get snapshotAiModel;
+
+  /// No description provided for @snapshotAiBook.
+  ///
+  /// In zh, this message translates to:
+  /// **'请切换到当前账本再更新资产'**
+  String get snapshotAiBook;
+
+  /// No description provided for @snapshotAiNoHistory.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无 AI 资产更新'**
+  String get snapshotAiNoHistory;
+
+  /// No description provided for @snapshotAiUndoHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复上次更新前的余额和当月快照？本次新增且未使用的资产也会移除。'**
+  String get snapshotAiUndoHint;
 
   /// No description provided for @assetSnapshotEdit.
   ///

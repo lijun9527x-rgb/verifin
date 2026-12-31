@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
+import 'package:verifin/app/ai/ai_snapshot.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:verifin/app/ai/ai_agent_message.dart';
@@ -44,6 +46,46 @@ void _sse(HttpResponse response, Object data) {
 }
 
 void main() {
+  test('多图请求走兼容端点，使用独立消息且不携带写入工具', () async {
+    final received = Completer<Map<String, Object?>>();
+    final settings = await _serve((request) async {
+      received.complete(await _requestJson(request));
+      request.response.headers.contentType = ContentType.json;
+      request.response.write(
+        jsonEncode({
+          'choices': [
+            {
+              'message': {'content': '{"balances":[]}'},
+            },
+          ],
+        }),
+      );
+      await request.response.close();
+    });
+    final bytes = Uint8List.fromList([
+      137,
+      80,
+      78,
+      71,
+      13,
+      10,
+      26,
+      10,
+      1,
+      2,
+      3,
+      4,
+    ]);
+    expect(
+      await readAiImages(settings, [bytes, bytes], 'instructions', 'review'),
+      '{"balances":[]}',
+    );
+    final body = await received.future;
+    expect(body.containsKey('tools'), isFalse);
+    final user = (body['messages'] as List).last as Map;
+    expect(user['content'], hasLength(3));
+    expect(jsonEncode(user), contains('data:image/png;base64,'));
+  });
   const messages = <AiAgentMessage>[AiTextMessage.user('hello')];
   const tools = <Map<String, Object?>>[
     <String, Object?>{

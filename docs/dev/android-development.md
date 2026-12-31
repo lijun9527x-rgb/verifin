@@ -113,7 +113,7 @@ flutter test integration_test/ -d <device-id> --flavor diagnostic
 
 默认调试使用独立 applicationId `top.talyra42.verifin.graphicsdiagnostic`，显示名称
 “Veri Fin 图形诊断”；仍是正式页面、Controller、SQLite 和原生插件，数据与用户正式应用隔离。
-debug 支持 hot reload；最终图形/OCR/插件行为必须另外用 release/R8 检查。
+debug 支持 hot reload；最终图形/选图/插件行为必须另外用 release/R8 检查。
 同一工作区的 `flutter test`、`flutter pub get` 与 Android 构建必须顺序执行：它们会更新
 插件注册文件和依赖元数据，并行运行可能让 release 编译误引用 integration_test 插件。
 用户明确要求在正式应用目录调试时使用 `--flavor github`，先核对签名/版本号；不得为
@@ -152,3 +152,5 @@ debug 支持 hot reload；最终图形/OCR/插件行为必须另外用 release/R
 在空白模拟器上检查首次启动、跳过引导、首页、资产、月度资产对照。保存默认测试账户的月度快照，强制停止应用后重新打开对照页，检查已保存状态。仅操作模拟器，不修改真实账目或调用 AI。模拟器任务限时 18 分钟。未通过时先检查失败步骤，再查看截图和日志。模拟器启动前失败可能没有报告。
 
 打开运行详情 → Artifacts → android-report，解压后按序查看 PNG、界面 XML、步骤和 logcat，保留 7 天。cloud-apk 是任务间传递的调试包，保留 1 天。仓库可见范围内的用户可能下载产物，禁止引入真实账本、截图或密钥。此流程不创建 Release。真机权限、OEM 行为及正式包升级需另行验收。
+
+云测还会重启后从底栏进入 AI 并打开配置页。模拟器不填写 API Key，不发送原图。

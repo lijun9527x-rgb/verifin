@@ -3497,12 +3497,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get screenshotEntryButton => '截图识账';
 
   @override
-  String get screenshotEntryUnsupported => '当前设备不支持图片文字识别';
-
-  @override
-  String get screenshotEntryNoText => '没有从图片里识别到文字，请换一张更清晰的截图';
-
-  @override
   String get captureEntryRecognizing => '正在识别账单内容…';
 
   @override
@@ -4986,6 +4980,72 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get assetViewAccount => '账户明细';
+
+  @override
+  String get snapshotAiImport => '更新资产';
+
+  @override
+  String get snapshotAiReview => '核对本月资产';
+
+  @override
+  String get snapshotAiPrivacy => '确认将所选原图发给当前 AI 服务？资产核对还会发送本账本的资产名称、平台和币种。';
+
+  @override
+  String get snapshotAiSend => '发送原图';
+
+  @override
+  String get snapshotAiReading => '正在识别余额…';
+
+  @override
+  String get snapshotAiEmpty => '没有可匹配的余额，请检查图片及币种。';
+
+  @override
+  String get snapshotAiNote => '同步更新当前余额和本月快照，不计入收支。未匹配的资产需勾选才会新建。';
+
+  @override
+  String get snapshotAiApply => '确认更新';
+
+  @override
+  String get snapshotAiError => '操作未完成。请检查图片、模型或账本是否有变化。';
+
+  @override
+  String get snapshotAiNew => '新增未分组资产';
+
+  @override
+  String get snapshotAiUndo => '撤销上次更新';
+
+  @override
+  String get snapshotAiHistory => '资产更新记录';
+
+  @override
+  String get snapshotAiDone => '已同步余额和本月快照';
+
+  @override
+  String get snapshotAiReverted => '已撤销资产更新';
+
+  @override
+  String get snapshotAiNoBase => '未识别折算额，请先填写本位币金额';
+
+  @override
+  String get snapshotAiPick => '选择资产截图';
+
+  @override
+  String get snapshotAiLimit => '最多 6 张 PNG、JPEG 或 WebP，总计不超过 12 MB';
+
+  @override
+  String get snapshotAiAi => 'AI';
+
+  @override
+  String get snapshotAiModel => 'Google Gemini 图片与文字识别';
+
+  @override
+  String get snapshotAiBook => '请切换到当前账本再更新资产';
+
+  @override
+  String get snapshotAiNoHistory => '暂无 AI 资产更新';
+
+  @override
+  String get snapshotAiUndoHint => '恢复上次更新前的余额和当月快照？本次新增且未使用的资产也会移除。';
 
   @override
   String get assetSnapshotEdit => '核对余额';

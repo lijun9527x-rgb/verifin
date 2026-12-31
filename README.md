@@ -73,7 +73,7 @@ Veri Fin 是一款仅面向 Android 的个人记账应用。没有账号、没�
 | 界面 | Material 3、`fl_chart`、`anchored_menu`，可选液态玻璃底栏 |
 | 数据 | SQLite（`sqflite`）、SharedPreferences、分层数据库迁移 |
 | 备份与安全 | AES-GCM + PBKDF2、流式 ZIP、WebDAV、Android SAF |
-| AI 与 OCR | OpenAI 兼容端点、原生 Tool Calls、端上 ML Kit OCR |
+| AI 视觉与问答 | Gemini 或其他兼容端点、原图识别、只读查询工具 |
 | Android 集成 | Jetpack Glance 小组件、本地通知、快捷磁贴、MethodChannel |
 
 ## 下载
@@ -122,6 +122,12 @@ GitHub Actions 的 CI 在独立模拟器上检查首次启动、保存月度快�
 ## 支持项目
 
 Veri Fin 完全免费，也不通过广告或数据变现。如果它帮到了你，欢迎在 [爱发电](https://afdian.com/a/talyra42) 支持项目；点一个 Star 或提交 Issue，同样很有帮助。
+
+## 截图更新资产
+
+从底栏进入 AI，打开设置，选择 Google Gemini 并填写自己的 API Key，默认模型为 `gemini-3.1-flash-lite`。输入“更新目前的资产”或点选图按钮，选择最多 6 张 PNG、JPEG 或 WebP，总计不超过 12 MB。确认发送后，原图及匹配所需的名称、平台、币种会发给所选服务。
+
+核对修改前后的余额。未匹配项目需勾选才会新增，外币缺少本位币估值时需补填。确认后同时保存当前余额与当月快照，未选项目保持原值。点 AI 页历史按钮查看记录，符合条件时可以撤销本月最近一次更新。
 
 ## 许可证
 

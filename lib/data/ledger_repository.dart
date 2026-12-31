@@ -48,6 +48,10 @@ class LedgerDataSnapshot {
 abstract interface class LedgerRepository {
   Future<List<AssetMonthSnapshot>> loadAssetSnapshots();
   Future<void> saveAssetSnapshots(List<AssetMonthSnapshot> snapshots);
+  Future<void> reconcileAssets(
+    List<Account> accounts,
+    List<AssetMonthSnapshot> snapshots,
+  );
 
   Future<List<LedgerEntry>> loadEntries();
   Future<void> saveEntries(List<LedgerEntry> entries);
@@ -177,6 +181,22 @@ class SqliteLedgerRepository implements LedgerRepository {
         await _replaceInTxn(txn, 'asset_month_snapshots', rows);
       }),
     );
+  }
+
+  @override
+  Future<void> reconcileAssets(
+    List<Account> accounts,
+    List<AssetMonthSnapshot> snapshots,
+  ) {
+    final rows = _indexed(accounts, _accountToRow).toList();
+    final months = snapshots.map(_assetSnapshotToRow).toList();
+    return _enqueueWrite(() async {
+      await _db.transaction((txn) async {
+        await _replaceInTxn(txn, 'accounts', rows);
+        await _replaceInTxn(txn, 'asset_month_snapshots', months);
+      });
+      _seedSnapshot('accounts', rows);
+    });
   }
 
   Database get _db => _database.db;

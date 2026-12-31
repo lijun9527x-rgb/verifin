@@ -44,8 +44,8 @@ void main() {
       expect(prompt, contains('dining'));
       expect(prompt, contains('salary'));
       expect(prompt, contains('cash'));
-      // 采集文本专属规则：OCR 噪音、忽略余额类数字、交易时间优先、非交易置 0。
-      expect(prompt, contains('OCR'));
+      // 采集文本专属规则：账单原图 噪音、忽略余额类数字、交易时间优先、非交易置 0。
+      expect(prompt, contains('账单原图'));
       expect(prompt, contains('余额'));
       expect(prompt, contains('交易时间'));
       expect(prompt, contains('amount 置为 0'));

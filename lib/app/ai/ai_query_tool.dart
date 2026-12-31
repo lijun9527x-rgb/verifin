@@ -941,14 +941,55 @@ class AccountsOverviewTool extends AiQueryTool {
   String get name => 'accountsOverview';
 
   @override
-  String get description => '当前账本各账户的名称、币种与余额一览（不含隐藏账户）。';
+  String get description => '当前账本余额或最近12份月度资产快照及变动。快照差额不代表消费。';
 
   @override
-  AiToolSchema get schema => const AiToolSchema();
+  AiToolSchema get schema => const AiToolSchema(
+    properties: {
+      'snapshots': AiToolParameter(
+        type: AiToolParameterType.boolean,
+        description: '查询历史月度资产快照和变化时为 true，默认 false 查询当前余额。',
+      ),
+    },
+  );
 
   @override
   AiToolResult run(AiToolContext ctx, Map<String, Object?> args) {
     final l10n = ctx.l10n;
+    if (args['snapshots'] == true) {
+      final totals = ctx.ledger.monthlyAssetTotals;
+      final months = (totals.keys.toList()..sort()).reversed
+          .take(12)
+          .toList()
+          .reversed;
+      if (months.isEmpty) {
+        return AiToolResult(summary: l10n.assetSnapshotMissing);
+      }
+      final rows = <List<String>>[];
+      double? last;
+      for (final month in months) {
+        final value = totals[month];
+        rows.add([
+          month,
+          value == null ? '—' : _baseMoney(ctx, value),
+          last == null || value == null ? '—' : _baseMoney(ctx, value - last),
+        ]);
+        last = value;
+      }
+      final headers = [
+        l10n.assetMonthlyTitle,
+        l10n.assetSnapshotTotal,
+        l10n.assetSnapshotChange,
+      ];
+      return AiToolResult(
+        summary: [headers, ...rows].map((row) => row.join(' | ')).join('\n'),
+        display: AiTableDisplay(
+          title: l10n.assetMonthlyTitle,
+          headers: headers,
+          rows: rows,
+        ),
+      );
+    }
     final accounts = ctx.accounts
         .where((account) => !account.hidden)
         .toList(growable: false);

@@ -17,6 +17,7 @@ import '../app/widgets/widget_refresh_scope.dart';
 import '../l10n/app_localizations.dart';
 import 'ai_entry_sheet.dart';
 import 'assets_pages.dart';
+import 'ai_chat_page.dart';
 import 'capture_entry.dart';
 import 'entry_detail_page.dart';
 import 'fitness_page.dart';
@@ -409,9 +410,17 @@ class _VeriFinShellState extends State<VeriFinShell> {
         bottomNavigationBar: VeriRootNavigationHost(
           style: navigationStyle,
           spec: VeriRootNavigationSpec(
-            currentIndex: _index,
+            currentIndex: _index < 2 ? _index : _index + 1,
             destinations: destinations,
-            onSelect: _goToTab,
+            onSelect: (i) {
+              if (i == 2) {
+                Navigator.of(context).push<void>(
+                  MaterialPageRoute(builder: (_) => const AiChatPage()),
+                );
+              } else {
+                _goToTab(i < 2 ? i : i - 1);
+              }
+            },
           ),
         ),
       ),

@@ -3,6 +3,10 @@
 //
 // 网络传输默认使用结构化 Agent SSE；debug transport 供测试注入，避免真实网络。
 import 'dart:async';
+import 'dart:typed_data';
+import 'capture_entry.dart';
+import 'ai_asset_review.dart';
+import '../app/feedback.dart';
 
 import 'package:anchored_menu/anchored_menu.dart';
 import 'package:flutter/material.dart';
@@ -45,6 +49,15 @@ class _AiChatPageState extends State<AiChatPage> {
   final ScrollController _scroll = ScrollController();
   AiChatSessionController? _session;
   bool _scrollScheduled = false;
+  List<Uint8List> _images = [];
+  bool _reading = false;
+
+  Future<void> _pick() async {
+    _inputFocus.unfocus();
+    final files = await pickAiImages(context);
+    if (!mounted || files.isEmpty) return;
+    setState(() => _images = files);
+  }
 
   @override
   void initState() {
@@ -98,7 +111,9 @@ class _AiChatPageState extends State<AiChatPage> {
   }
 
   bool get _canSend =>
-      !(_session?.isStreaming ?? false) && _input.text.trim().isNotEmpty;
+      !_reading &&
+      !(_session?.isStreaming ?? false) &&
+      (_input.text.trim().isNotEmpty || _images.isNotEmpty);
 
   LedgerBook _bookForScope(VeriFinController scope) {
     return scope.ledgerBooks
@@ -132,7 +147,42 @@ class _AiChatPageState extends State<AiChatPage> {
   Future<void> _send() async {
     final text = _input.text.trim();
     final session = _session;
-    if (text.isEmpty || session == null || session.isStreaming) {
+    if (!_canSend || session == null) return;
+    if (_images.isEmpty &&
+        RegExp(
+          r'^(请|帮我|请帮我)?(更新|核对|同步)(一下)?(我)?(目前|当前|本月|这个月|最新)?的?(资产|余额|快照)[。！! ]*$|^(update|sync) (my )?(assets|balances)$',
+          caseSensitive: false,
+        ).hasMatch(text)) {
+      await _pick();
+      if (!mounted || _images.isEmpty) return;
+    }
+    if (_images.isNotEmpty) {
+      final c = VeriFinScope.of(context);
+      final l = AppLocalizations.of(context);
+      if (_bookForScope(c).id != c.activeBook.id) {
+        await VeriFeedbackHost.of(
+          context,
+        ).showMessage(message: l.snapshotAiBook);
+        return;
+      }
+      _inputFocus.unfocus();
+      setState(() => _reading = true);
+      try {
+        final ok = await reviewAssetImages(
+          context,
+          _images,
+          text.isEmpty ? l.snapshotAiImport : text,
+        );
+        if (ok && mounted) {
+          _images = [];
+          _input.clear();
+        }
+      } finally {
+        if (mounted) setState(() => _reading = false);
+      }
+      return;
+    }
+    if (text.isEmpty || session.isStreaming) {
       return;
     }
     final scope = VeriFinScope.of(context);
@@ -221,6 +271,13 @@ class _AiChatPageState extends State<AiChatPage> {
                   title: l10n.aiChatTitle,
                   showBack: true,
                   actions: <Widget>[
+                    HeaderAction(
+                      icon: Icons.history,
+                      tooltip: l10n.snapshotAiHistory,
+                      onPressed: streaming || book.id != scope.activeBook.id
+                          ? null
+                          : () => showAssetHistory(context),
+                    ),
                     if (configured)
                       Visibility(
                         visible: messages.isNotEmpty,
@@ -250,6 +307,36 @@ class _AiChatPageState extends State<AiChatPage> {
                           : _buildMessageList(context))
                     : _buildUnconfigured(context),
               ),
+              if (configured && _images.isNotEmpty)
+                SizedBox(
+                  height: 76,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      Center(child: Text(l10n.snapshotAiImport)),
+                      for (final bytes in _images)
+                        Stack(
+                          children: [
+                            Image.memory(
+                              bytes,
+                              width: 66,
+                              height: 76,
+                              cacheWidth: 140,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, _, _) =>
+                                  const Icon(Icons.broken_image_outlined),
+                            ),
+                            IconButton.filledTonal(
+                              tooltip: l10n.commonCancel,
+                              icon: const Icon(Icons.close),
+                              onPressed: () =>
+                                  setState(() => _images.remove(bytes)),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
               if (configured) _buildInputBar(context, book),
             ],
           ),
@@ -407,7 +494,9 @@ class _AiChatPageState extends State<AiChatPage> {
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.94),
                 ),
                 decoration: InputDecoration(
-                  hintText: l10n.aiChatInputHint,
+                  hintText: _images.isEmpty
+                      ? l10n.aiChatInputHint
+                      : l10n.snapshotAiImport,
                   hintStyle: TextStyle(color: muted),
                   isDense: true,
                   filled: false,
@@ -426,6 +515,12 @@ class _AiChatPageState extends State<AiChatPage> {
               padding: const EdgeInsets.fromLTRB(10, 2, 10, 10),
               child: Row(
                 children: <Widget>[
+                  IconButton(
+                    key: const Key('ai_asset_images'),
+                    tooltip: l10n.snapshotAiPick,
+                    onPressed: streaming || _reading ? null : _pick,
+                    icon: const Icon(Icons.add_photo_alternate_outlined),
+                  ),
                   const Spacer(),
                   Flexible(
                     child: Align(
