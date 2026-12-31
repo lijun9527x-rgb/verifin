@@ -8956,18 +8956,6 @@ abstract class AppLocalizations {
   /// **'账户明细'**
   String get assetViewAccount;
 
-  /// No description provided for @draftPayment.
-  ///
-  /// In zh, this message translates to:
-  /// **'看起来是付款凭证。请先核实是否已包含在本次差额里，避免重复记账。'**
-  String get draftPayment;
-
-  /// No description provided for @draftReason.
-  ///
-  /// In zh, this message translates to:
-  /// **'差额怎么记？可回复“微信算支出”或“基金亏了”，也可点选。'**
-  String get draftReason;
-
   /// No description provided for @draftMisc.
   ///
   /// In zh, this message translates to:
@@ -9022,12 +9010,6 @@ abstract class AppLocalizations {
   /// **'放弃未保存的核对？'**
   String get draftCancel;
 
-  /// No description provided for @draftCurrency.
-  ///
-  /// In zh, this message translates to:
-  /// **'仅核对人民币。请单独发送人民币资产截图。'**
-  String get draftCurrency;
-
   /// No description provided for @draftCount.
   ///
   /// In zh, this message translates to:
@@ -9045,12 +9027,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'已保存所选项目，剩余项目可继续核对。'**
   String get draftSaved;
-
-  /// No description provided for @draftRetry.
-  ///
-  /// In zh, this message translates to:
-  /// **'未确定对应项目，请说明资产名称和原因，或直接点选。'**
-  String get draftRetry;
 
   /// No description provided for @draftPartial.
   ///
@@ -9087,18 +9063,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'发送原图'**
   String get snapshotAiSend;
-
-  /// No description provided for @snapshotAiReading.
-  ///
-  /// In zh, this message translates to:
-  /// **'正在识别余额…'**
-  String get snapshotAiReading;
-
-  /// No description provided for @snapshotAiEmpty.
-  ///
-  /// In zh, this message translates to:
-  /// **'没有可匹配的余额，请检查图片及币种。'**
-  String get snapshotAiEmpty;
 
   /// No description provided for @snapshotAiNote.
   ///
@@ -9177,12 +9141,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'Google Gemini 图片与文字识别'**
   String get snapshotAiModel;
-
-  /// No description provided for @snapshotAiBook.
-  ///
-  /// In zh, this message translates to:
-  /// **'请切换到当前账本再更新资产'**
-  String get snapshotAiBook;
 
   /// No description provided for @snapshotAiNoHistory.
   ///
@@ -9927,12 +9885,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'交易草稿'**
   String get aiDraftPayment;
-
-  /// No description provided for @aiDraftResume.
-  ///
-  /// In zh, this message translates to:
-  /// **'继续核对'**
-  String get aiDraftResume;
 
   /// No description provided for @aiDraftRevoked.
   ///

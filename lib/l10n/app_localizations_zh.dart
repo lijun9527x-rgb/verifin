@@ -4991,12 +4991,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get assetViewAccount => '账户明细';
 
   @override
-  String get draftPayment => '看起来是付款凭证。请先核实是否已包含在本次差额里，避免重复记账。';
-
-  @override
-  String get draftReason => '差额怎么记？可回复“微信算支出”或“基金亏了”，也可点选。';
-
-  @override
   String get draftMisc => '其他';
 
   @override
@@ -5024,9 +5018,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get draftCancel => '放弃未保存的核对？';
 
   @override
-  String get draftCurrency => '仅核对人民币。请单独发送人民币资产截图。';
-
-  @override
   String get draftCount => '可保存 / 待核对总数';
 
   @override
@@ -5034,9 +5025,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get draftSaved => '已保存所选项目，剩余项目可继续核对。';
-
-  @override
-  String get draftRetry => '未确定对应项目，请说明资产名称和原因，或直接点选。';
 
   @override
   String get draftPartial => '未核对项沿用原值或账面推算值。';
@@ -5056,12 +5044,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get snapshotAiSend => '发送原图';
-
-  @override
-  String get snapshotAiReading => '正在识别余额…';
-
-  @override
-  String get snapshotAiEmpty => '没有可匹配的余额，请检查图片及币种。';
 
   @override
   String get snapshotAiNote => '同步更新当前余额和本月快照，不计入收支。未匹配的资产需勾选才会新建。';
@@ -5101,9 +5083,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get snapshotAiModel => 'Google Gemini 图片与文字识别';
-
-  @override
-  String get snapshotAiBook => '请切换到当前账本再更新资产';
 
   @override
   String get snapshotAiNoHistory => '暂无 AI 资产更新';
@@ -5509,9 +5488,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiDraftPayment => '交易草稿';
-
-  @override
-  String get aiDraftResume => '继续核对';
 
   @override
   String get aiDraftRevoked => '上次确认已撤销，请重新核对后继续';

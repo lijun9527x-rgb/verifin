@@ -5143,13 +5143,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assetViewAccount => 'By account';
 
   @override
-  String get draftPayment =>
-      'This looks like a receipt. Check whether it is already included in the balance difference before recording it.';
-
-  @override
-  String get draftReason => 'Explain the difference in chat or choose below.';
-
-  @override
   String get draftMisc => 'Other';
 
   @override
@@ -5177,10 +5170,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get draftCancel => 'Discard pending items?';
 
   @override
-  String get draftCurrency =>
-      'Only CNY is supported. Send CNY holdings separately.';
-
-  @override
   String get draftCount => 'Ready / total';
 
   @override
@@ -5188,9 +5177,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get draftSaved => 'Saved. You can continue with the remaining items.';
-
-  @override
-  String get draftRetry => 'Specify the asset and reason, or select below.';
 
   @override
   String get draftPartial => 'Unreviewed items use prior or estimated values.';
@@ -5211,13 +5197,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get snapshotAiSend => 'Send images';
-
-  @override
-  String get snapshotAiReading => 'Reading balances…';
-
-  @override
-  String get snapshotAiEmpty =>
-      'No clear balance found. Check the images and currencies.';
 
   @override
   String get snapshotAiNote =>
@@ -5259,9 +5238,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get snapshotAiModel => 'Google Gemini vision and text';
-
-  @override
-  String get snapshotAiBook => 'Select the active book to update assets';
 
   @override
   String get snapshotAiNoHistory => 'No AI asset updates yet';
@@ -5689,9 +5665,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiDraftPayment => 'Transaction draft';
-
-  @override
-  String get aiDraftResume => 'Resume review';
 
   @override
   String get aiDraftRevoked =>
