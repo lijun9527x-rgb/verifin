@@ -3,9 +3,13 @@ name: CI
 # 质量门禁：每次推送到 main 都跑格式检查 + 静态分析 + 测试。
 # 发版构建（打 tag 出 APK）在 flutter.yml，两者分离。
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
+
+permissions:
+  contents: read
 
 jobs:
   verify:
@@ -57,9 +61,49 @@ jobs:
       - name: Build Android debug APK
         run: flutter build apk --debug --flavor github
 
-# 集成测试（integration_test/）刻意不挂在 CI：它们需要真实引擎与真实帧时序，
-# 只能跑在设备或模拟器上。曾试过 android-emulator-runner：
-# 放行 /dev/kvm 后模拟器约 32 秒即可启动，但会在 Gradle 构建期间被系统杀掉
-# （device offline / emulator not found）；换镜像、加内存、预构建 APK 三次调整均未通过，
-# 故撤掉，避免长期红着的无效任务。需要时按 docs/dev/android-development.md 手动执行：
-#   flutter test integration_test/ -d <device> --flavor diagnostic
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloud-apk
+          path: build/app/outputs/flutter-apk/app-github-debug.apk
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  android:
+    name: Android cloud smoke
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloud-apk
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: '3.13.2'
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Launch and check monthly assets
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          disable-animations: true
+          script: timeout 7m dart scripts/cloud_smoke.dart
+      - name: Save screenshots and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-report
+          path: cloud-report/
+          retention-days: 7
+          overwrite: true
+          if-no-files-found: warn
